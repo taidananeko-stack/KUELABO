@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-   <title>KUE LABO（クエ・ラボ）｜クエ釣り専門データ＆タックル総合ポータル</title>
-  
+  <title>KUE LABO（クエ・ラボ）｜クエ釣り専門データ＆タックル総合ポータル</title>
+  <meta name="description" content="全国堤防GPS連動・0〜400cmタイドグラフ（潮止まり表示）・リアルタイム防災速報・釣行アーカイブ・仕掛け図鑑・実在専用ロッド28機種中古相場を網羅したクエ釣り専門ポータル。" />
+
+  <!-- Google Search Console 所有権確認タグ -->
+  <meta name="google-site-verification" content="LMhyLgH0w3eww9IOPQsR7q2DzHdKcQSxicjWiwD2Ijk" />
 
   <!-- PWA / スマホホーム画面アプリ化メタタグ -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -13,20 +16,27 @@
   <meta name="apple-mobile-web-app-title" content="KUE LABO" />
   <meta name="application-name" content="KUE LABO" />
   <meta name="theme-color" content="#070e18" />
-  
 
   <!-- OGP / SNSシェアメタタグ -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:site_name" content="KUE LABO" />
   <meta property="og:title" content="KUE LABO（クエ・ラボ）｜クエ釣り専門データ＆タックル総合ポータル" />
   <meta property="og:description" content="全国堤防GPS連動・0〜400cmタイドグラフ（潮止まり表示）・リアルタイム防災速報・釣行アーカイブ・仕掛け図鑑・実在専用ロッド28機種中古相場を網羅。" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="KUE LABO" />
+  <meta property="og:url" content="https://kue-labo.github.io/kue-labo/" />
+  <meta property="og:image" content="https://kue-labo.github.io/kue-labo/ogp.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter / X カード設定 -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="KUE LABO（クエ・ラボ）｜クエ釣り専門総合ポータル" />
-  <meta name="twitter:description" content="全国堤防GPS連動・0〜400cmタイドグラフ・釣行アーカイブ・実在専用ロッド全28機種中古相場トラッカー。" />
+  <meta name="twitter:description" content="全国堤防GPS連動・0〜400cmタイドグラフ・潮止まり表示・釣行アーカイブ・実在専用ロッド全28機種中古相場トラッカー。" />
+  <meta name="twitter:image" content="https://kue-labo.github.io/kue-labo/ogp.png" />
 
-  <!-- インラインSVGファビコン（紺地×ゴールド枠×九絵/KUEエンブレム） -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='26' fill='%23070e18'/%3E%3Crect x='6' y='6' width='116' height='116' rx='22' fill='none' stroke='%23eab308' stroke-width='5'/%3E%3Ctext x='64' y='66' fill='%23eab308' font-size='40' font-weight='900' font-family='sans-serif' text-anchor='middle'%3E%E4%B9%9D%E7%B5%B5%3C/text%3E%3Ctext x='64' y='100' fill='%2314b8a6' font-size='21' font-weight='900' letter-spacing='2' font-family='sans-serif' text-anchor='middle'%3EKUE%3C/text%3E%3C/svg%3E" />
-  <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <!-- インラインSVGファビコン & Apple Touch Icon（紺地×シャンパンゴールド枠×九絵エンブレム） -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='26' fill='%23070e18'/%3E%3Crect x='6' y='6' width='116' height='116' rx='22' fill='none' stroke='%23e5b84b' stroke-width='5'/%3E%3Ctext x='64' y='66' fill='%23e5b84b' font-size='40' font-weight='900' font-family='sans-serif' text-anchor='middle'%3E%E4%B9%9D%E7%B5%B5%3C/text%3E%3Ctext x='64' y='100' fill='%2314b8a6' font-size='21' font-weight='900' letter-spacing='2' font-family='sans-serif' text-anchor='middle'%3EKUE%3C/text%3E%3C/svg%3E" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23070e18'/%3E%3Crect x='12' y='12' width='156' height='156' rx='30' fill='none' stroke='%23e5b84b' stroke-width='5'/%3E%3Ctext x='90' y='96' fill='%23e5b84b' font-size='58' font-weight='900' font-family='sans-serif' text-anchor='middle'%3E%E4%B9%9D%E7%B5%B5%3C/text%3E%3Ctext x='90' y='140' fill='%2314b8a6' font-size='26' font-weight='900' letter-spacing='3' font-family='sans-serif' text-anchor='middle'%3EKUE LABO%3C/text%3E%3C/svg%3E" />
   <link id="dynamic-manifest" rel="manifest" href="" />
 
   <style>
@@ -35,12 +45,12 @@
       --bg-card: #0d1b2e;
       --bg-card-sub: #10233b;
       --border: #1e3754;
-      --gold: #eab308;
-      --gold-soft: rgba(234, 179, 8, 0.16);
+      --gold: #e5b84b;
+      --gold-soft: rgba(229, 184, 75, 0.16);
       --teal: #14b8a6;
       --teal-soft: rgba(20, 184, 166, 0.16);
       --danger: #ef4444;
-      --text-main: #f1f5f9;
+      --text-main: #f8fafc;
       --text-sub: #94a3b8;
     }
 
@@ -84,7 +94,7 @@
       padding: 0 16px;
     }
 
-    /* 1. 最上部：一行LED電光掲示板（高さ38pxコンパクト設計・リアルタイム防災速報） */
+    /* 1. 最上部：一行LED電光掲示板（高さ38px・リアルタイム防災速報） */
     .led-bar {
       position: sticky;
       top: 0;
@@ -128,7 +138,7 @@
       line-height: 24px;
       overflow: hidden;
       white-space: nowrap;
-      background: rgba(7, 14, 24, 0.85);
+      background: rgba(7, 14, 24, 0.88);
       border: 1px solid rgba(30, 55, 84, 0.9);
       border-radius: 4px;
       padding: 0 6px;
@@ -203,7 +213,7 @@
       color: var(--gold);
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 780px) {
       .led-link.hide-sm {
         display: none;
       }
@@ -458,8 +468,8 @@
       gap: 8px;
       padding: 10px 12px;
       border-radius: 8px;
-      background: rgba(234, 179, 8, 0.08);
-      border: 1px solid rgba(234, 179, 8, 0.35);
+      background: rgba(229, 184, 75, 0.08);
+      border: 1px solid rgba(229, 184, 75, 0.35);
       font-size: 12px;
     }
 
@@ -744,7 +754,7 @@
     .badge.gold {
       background: var(--gold-soft);
       color: var(--gold);
-      border-color: rgba(234, 179, 8, 0.4);
+      border-color: rgba(229, 184, 75, 0.4);
     }
 
     /* モーダル＆トースト通知 */
@@ -835,7 +845,6 @@
     }
   </style>
 </head>
-<meta name="google-site-verification" content="LMhyLgH0w3eww9IOPQsR7q2DzHdKcQSxicjWiwD2Ijk" />
 <body>
 
   <!-- 1. 最上部：一行LED電光掲示板（高さ38px・リアルタイム防災速報＆公式リンク） -->
@@ -860,8 +869,8 @@
         <div class="brand">
           <svg width="46" height="46" viewBox="0 0 128 128" fill="none" aria-hidden="true">
             <rect width="128" height="128" rx="26" fill="#0d1b2e"/>
-            <rect x="5" y="5" width="118" height="118" rx="22" stroke="#eab308" stroke-width="5"/>
-            <text x="64" y="66" fill="#eab308" font-size="38" font-weight="900" text-anchor="middle">九絵</text>
+            <rect x="5" y="5" width="118" height="118" rx="22" stroke="#e5b84b" stroke-width="5"/>
+            <text x="64" y="66" fill="#e5b84b" font-size="38" font-weight="900" text-anchor="middle">九絵</text>
             <text x="64" y="100" fill="#14b8a6" font-size="20" font-weight="900" letter-spacing="2" text-anchor="middle">KUE</text>
           </svg>
           <div>
@@ -962,9 +971,9 @@
             </div>
             <svg class="terrain-svg" viewBox="0 0 360 86" aria-hidden="true">
               <line x1="0" y1="16" x2="360" y2="16" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="4 3"/>
-              <path d="M0,26 L75,28 L110,48 L175,50 L215,74 L360,76 L360,86 L0,86 Z" fill="#1b3552" stroke="#eab308" stroke-width="2"/>
-              <circle cx="155" cy="45" r="4.5" fill="#eab308"/>
-              <text x="164" y="42" fill="#eab308" font-size="10" font-weight="800">★ 1段目テラス狙い</text>
+              <path d="M0,26 L75,28 L110,48 L175,50 L215,74 L360,76 L360,86 L0,86 Z" fill="#1b3552" stroke="#e5b84b" stroke-width="2"/>
+              <circle cx="155" cy="45" r="4.5" fill="#e5b84b"/>
+              <text x="164" y="42" fill="#e5b84b" font-size="10" font-weight="800">★ 1段目テラス狙い</text>
               <circle cx="240" cy="69" r="4.5" fill="#14b8a6"/>
               <text x="249" y="67" fill="#5eead4" font-size="10" font-weight="800">★ 2段目深棚</text>
             </svg>
@@ -978,9 +987,9 @@
             </div>
             <svg class="terrain-svg" viewBox="0 0 360 86" aria-hidden="true">
               <line x1="0" y1="16" x2="360" y2="16" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="4 3"/>
-              <path d="M0,66 L80,66 L105,34 L145,32 L156,64 L172,64 L184,30 L235,34 L260,68 L360,68 L360,86 L0,86 Z" fill="#1b3552" stroke="#eab308" stroke-width="2"/>
-              <circle cx="164" cy="58" r="5" fill="#eab308"/>
-              <text x="164" y="23" fill="#eab308" font-size="10" font-weight="800" text-anchor="middle">★ スリット（割れ目）直撃</text>
+              <path d="M0,66 L80,66 L105,34 L145,32 L156,64 L172,64 L184,30 L235,34 L260,68 L360,68 L360,86 L0,86 Z" fill="#1b3552" stroke="#e5b84b" stroke-width="2"/>
+              <circle cx="164" cy="58" r="5" fill="#e5b84b"/>
+              <text x="164" y="23" fill="#e5b84b" font-size="10" font-weight="800" text-anchor="middle">★ スリット（割れ目）直撃</text>
             </svg>
             <p style="font-size:12px;color:var(--text-sub);">巨岩同士の狭いスリットやエグレに潜む大型居着き狙い。根ズレ対策の太ワイヤー必須。</p>
           </div>
@@ -992,9 +1001,9 @@
             </div>
             <svg class="terrain-svg" viewBox="0 0 360 86" aria-hidden="true">
               <line x1="0" y1="16" x2="360" y2="16" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="4 3"/>
-              <path d="M0,22 L70,22 L70,56 L120,66 L240,66 L290,56 L290,22 L360,22 L360,86 L0,86 Z" fill="#1b3552" stroke="#eab308" stroke-width="2"/>
+              <path d="M0,22 L70,22 L70,56 L120,66 L240,66 L290,56 L290,22 L360,22 L360,86 L0,86 Z" fill="#1b3552" stroke="#e5b84b" stroke-width="2"/>
               <path d="M125,36 C160,26 200,26 235,36" fill="none" stroke="#14b8a6" stroke-width="2"/>
-              <text x="180" y="52" fill="#eab308" font-size="10" font-weight="800" text-anchor="middle">★ 基礎捨て石の切れ目・反転流</text>
+              <text x="180" y="52" fill="#e5b84b" font-size="10" font-weight="800" text-anchor="middle">★ 基礎捨て石の切れ目・反転流</text>
             </svg>
             <p style="font-size:12px;color:var(--text-sub);">本流がぶつかる水道筋や大堤防先端の基礎捨て石際。潮止まり前後の反転流で口を使う。</p>
           </div>
@@ -1079,7 +1088,7 @@
 
   <footer>
     <div class="container">
-      KUE LABO（クエ・ラボ）｜クエ釣り専門データ＆タックル総合ポータル（PWAスタンドアロン対応）
+      KUE LABO（クエ・ラボ）｜クエ釣り専門データ＆タックル総合ポータル（PWAスタンドアロン・OGP・SEO対応）
     </div>
   </footer>
 
@@ -1323,7 +1332,7 @@
           .replace(/"/g, "&quot;");
       }
 
-      /* 0. PWA 動的アプリアイコン（192x192 / 512x512 PNG）＆ Web App Manifest 自動生成 */
+      /* 0. OGP URL同期 ＆ PWA動的アプリアイコン・Web App Manifest生成 */
       let deferredInstallPrompt = null;
       function generateAppIconPng(size) {
         try {
@@ -1349,11 +1358,11 @@
           ctx.fill();
 
           const inset = Math.round(size * 0.045);
-          ctx.strokeStyle = "#eab308";
+          ctx.strokeStyle = "#e5b84b";
           ctx.lineWidth = Math.max(3, Math.round(size * 0.032));
           ctx.strokeRect(inset, inset, size - inset * 2, size - inset * 2);
 
-          ctx.fillStyle = "#eab308";
+          ctx.fillStyle = "#e5b84b";
           ctx.font = "900 " + Math.round(size * 0.31) + "px sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -1369,7 +1378,21 @@
         }
       }
 
-      function initPwaManifestAndIcons() {
+      function initOgpAndPwa() {
+        try {
+          const ogUrl = document.querySelector('meta[property="og:url"]');
+          const ogImg = document.querySelector('meta[property="og:image"]');
+          const twImg = document.querySelector('meta[name="twitter:image"]');
+          if (window.location && window.location.protocol && window.location.protocol.indexOf("http") === 0) {
+            const baseUrl = new URL("./", window.location.href).href;
+            if (ogUrl) ogUrl.setAttribute("content", window.location.href.split("#")[0]);
+            if (ogImg) ogImg.setAttribute("content", baseUrl + "ogp.png");
+            if (twImg) twImg.setAttribute("content", baseUrl + "ogp.png");
+          }
+        } catch (err) {
+          /* URL同期制限時は既定値を維持 */
+        }
+
         const icon180 = generateAppIconPng(180);
         const icon192 = generateAppIconPng(192);
         const icon512 = generateAppIconPng(512);
@@ -1381,11 +1404,15 @@
 
         const manifestLink = document.getElementById("dynamic-manifest");
         if (manifestLink && icon192 && icon512) {
+          const scopeUrl = (window.location && window.location.protocol && window.location.protocol.indexOf("http") === 0)
+            ? new URL("./", window.location.href).href
+            : "./";
           const manifestObj = {
             name: "KUE LABO（クエ・ラボ）",
             short_name: "KUE LABO",
             description: "クエ釣り専門データ＆タックル総合ポータル",
-            start_url: "./",
+            start_url: scopeUrl,
+            scope: scopeUrl,
             display: "standalone",
             orientation: "portrait-primary",
             background_color: "#070e18",
@@ -2283,8 +2310,8 @@
           const x2 = hourToX(sw.endH);
           const w = Math.max(12, x2 - x1);
           const midX = x1 + w / 2;
-          svg += '<rect x="' + x1 + '" y="' + topY + '" width="' + w + '" height="' + chartH + '" fill="rgba(234, 179, 8, 0.16)" stroke="rgba(234, 179, 8, 0.55)" stroke-width="1" stroke-dasharray="3 3"/>';
-          svg += '<text x="' + midX + '" y="' + (topY + 15) + '" fill="#eab308" font-size="11" font-weight="800" text-anchor="middle">潮止まり</text>';
+          svg += '<rect x="' + x1 + '" y="' + topY + '" width="' + w + '" height="' + chartH + '" fill="rgba(229, 184, 75, 0.16)" stroke="rgba(229, 184, 75, 0.55)" stroke-width="1" stroke-dasharray="3 3"/>';
+          svg += '<text x="' + midX + '" y="' + (topY + 15) + '" fill="#e5b84b" font-size="11" font-weight="800" text-anchor="middle">潮止まり</text>';
         });
 
         /* タイド曲線（0時・6時・12時・18時・24時の5点補間） */
@@ -2307,7 +2334,7 @@
         /* ピークポイント＆潮位cmラベル */
         const peakNames = ["", "満潮 ", "干潮 ", "満潮 ", ""];
         pts.forEach(function (pt, idx) {
-          svg += '<circle cx="' + pt.x + '" cy="' + pt.y + '" r="5.5" fill="#eab308" stroke="#070e18" stroke-width="2"/>';
+          svg += '<circle cx="' + pt.x + '" cy="' + pt.y + '" r="5.5" fill="#e5b84b" stroke="#070e18" stroke-width="2"/>';
           const labelY = idx === 2 ? Math.min(bottomY - 8, pt.y + 18) : Math.max(topY + 26, pt.y - 10);
           svg += '<text x="' + pt.x + '" y="' + labelY + '" fill="#ffffff" font-size="11.5" font-weight="800" text-anchor="middle">' + peakNames[idx] + pt.cm + 'cm</text>';
         });
@@ -2386,7 +2413,7 @@
 
         const rig = RIGS[state.rigType];
         const nodeX = [85, 235, 385, 535, 685];
-        let svg = '<line x1="40" y1="88" x2="725" y2="88" stroke="#eab308" stroke-width="3"/>';
+        let svg = '<line x1="40" y1="88" x2="725" y2="88" stroke="#e5b84b" stroke-width="3"/>';
         if (state.rigType === "sutte" || state.rigType === "tenbin") {
           svg += '<line x1="385" y1="88" x2="385" y2="140" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>';
           svg += '<polygon points="374,140 396,140 401,160 369,160" fill="#64748b"/>';
@@ -2396,7 +2423,7 @@
           const isSel = state.selectedParts.indexOf(pt.num) !== -1;
           const x = nodeX[idx];
           svg += '<g style="cursor:pointer;" data-action="toggle-part" data-val="' + pt.num + '">';
-          svg += '<circle cx="' + x + '" cy="88" r="19" fill="' + (isSel ? "#eab308" : "#0d1b2e") + '" stroke="#eab308" stroke-width="2.5"/>';
+          svg += '<circle cx="' + x + '" cy="88" r="19" fill="' + (isSel ? "#e5b84b" : "#0d1b2e") + '" stroke="#e5b84b" stroke-width="2.5"/>';
           svg += '<text x="' + x + '" y="93" fill="' + (isSel ? "#070e18" : "#ffffff") + '" font-size="14" font-weight="bold" text-anchor="middle">' + pt.num + '</text>';
           svg += '<text x="' + x + '" y="48" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">' + esc(pt.title.split("（")[0]) + '</text>';
           svg += '</g>';
@@ -2799,7 +2826,7 @@
       });
 
       /* 初期実行 */
-      initPwaManifestAndIcons();
+      initOgpAndPwa();
       renderSeaAndTide();
       renderCatches();
       renderRig();
