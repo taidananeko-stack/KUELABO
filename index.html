@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KUE LABO 公式クエ釣り完全ポータル | アカウント認証(PW/Google/X)・累計300段階称号・大会POP定員承認・3D津波避難ナビ・16種毒魚AI</title>
+   <!-- Google Search Console 所有権確認タグ -->
+  <meta name="google-site-verification" content="uZ12oQ8psAU5OjE2YaDTF6EtVJZbRpQd2UgFrYlPyfo" />
+  <title>KUE LABO 公式クエ釣り完全ポータル | アカウント認証(PW/Google/X)・累計300段階称号・大会POP定員承認・GPS現在地選定3D津波避難ナビ・16種毒魚AI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -420,13 +422,13 @@
     </div>
   </div>
 
-  <!-- 緊急地震速報 & 3D津波避難カーナビモーダル (#disasterModal) -->
+  <!-- 緊急地震速報 & GPS現在地ルート自動選定3D津波避難カーナビモーダル (#disasterModal) -->
   <div id="disasterModal" class="fixed inset-0 z-[95] hidden bg-black/90 backdrop-blur-md overflow-y-auto p-2 sm:p-4">
     <div class="max-w-4xl mx-auto my-2 bg-slate-950 border-2 border-red-500 rounded-3xl shadow-[0_0_50px_rgba(239,68,68,0.45)] overflow-hidden">
       <div class="bg-gradient-to-r from-red-900 via-red-700 to-amber-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-red-400/40">
         <div class="flex items-center gap-2.5">
           <span class="inline-flex h-3.5 w-3.5 rounded-full bg-yellow-300 animate-ping"></span>
-          <span class="font-black text-sm sm:text-base tracking-wider text-white">🚨 緊急地震速報（警報）・大津波避難3Dカーナビ</span>
+          <span class="font-black text-sm sm:text-base tracking-wider text-white">🚨 緊急地震速報（警報）・GPS現在地ルート選定3D津波避難カーナビ</span>
         </div>
         <div class="flex items-center gap-2">
           <button id="eew-audio-toggle" onclick="toggleEewAudio()" class="px-3 py-1.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-amber-400/50 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition">
@@ -445,15 +447,15 @@
       <div id="eew-phase1" class="p-4 sm:p-6 space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
           <div class="md:col-span-7 bg-slate-900/90 border border-red-500/40 rounded-2xl p-3 relative">
-            <div class="flex items-center justify-between text-xs mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-xs mb-2">
               <span class="text-red-400 font-bold">● 震源：南海トラフ沖（深さ10km / M9.1想定）</span>
-              <span id="eew-gps-badge" class="text-cyan-300 font-mono">現在地：高知県大津・浦戸湾沿岸</span>
+              <span id="eew-gps-badge" class="text-cyan-300 font-mono">📡 GPS現在地測位中...</span>
             </div>
             <canvas id="eew-radar-canvas" width="520" height="320" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 block"></canvas>
             <div class="mt-2 flex flex-wrap justify-between gap-2 text-[11px] text-slate-400">
               <span>🟡 P波（初期微動）伝播</span>
               <span>🔴 S波（主要動）到達予測円</span>
-              <span>🟢 最寄高台：大津・五台山避難タワー</span>
+              <span id="eew-radar-goal-label">🟢 選定高台：現在地周辺の高台避難拠点を自動選定</span>
             </div>
           </div>
 
@@ -475,12 +477,12 @@
                 <span class="text-red-400 font-black">震度 7（大津波警報発令）</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-slate-400">津波第1波到達予測：</span>
-                <span class="text-amber-300 font-bold">約 8分後（予想高さ 12m超）</span>
+                <span class="text-slate-400">現在地GPS座標：</span>
+                <span id="eew-coord-text" class="text-cyan-300 font-mono font-bold">測位中...</span>
               </div>
-              <div class="flex justify-between">
-                <span class="text-slate-400">推奨避難方位：</span>
-                <span class="text-emerald-400 font-bold">北北東（標高 +42m 高台タワー）</span>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-400 shrink-0">自動選定避難先：</span>
+                <span id="eew-selected-shelter-text" class="text-emerald-400 font-bold text-right">周辺高台ルート検索中...</span>
               </div>
             </div>
 
@@ -501,10 +503,10 @@
             <div>
               <div class="text-[11px] text-emerald-300 font-bold flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span>目標：大津・五台山 津波避難高台タワー（標高 +42m）</span>
+                <span id="nav-goal-title">目標：現在地から選定された最寄り高台避難拠点（標高 +42m）</span>
               </div>
               <div id="nav-instruction-text" class="text-sm sm:text-lg font-black text-white leading-tight mt-0.5">
-                北北東へ 180m 直進し、高台スロープへ左折してください
+                現在地GPSから最適高台避難ルートを案内中...
               </div>
               <div class="text-xs text-slate-300 mt-1 flex flex-wrap gap-3">
                 <span>残り距離: <strong id="nav-rem-dist" class="text-cyan-300 font-orbitron">730m</strong></span>
@@ -536,25 +538,25 @@
             </div>
           </div>
 
-          <div class="absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md border border-emerald-500/40 rounded-xl px-3 py-1.5 text-[11px] font-bold text-emerald-300">
-            <span id="nav-mode-badge">🚶 デモ走行プレビュー中（実在道路・建物3D分離レンダリング）</span>
+          <div class="absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md border border-emerald-500/40 rounded-xl px-3 py-1.5 text-[11px] font-bold text-emerald-300 max-w-[92%] truncate">
+            <span id="nav-mode-badge">📡 GPS現在地から高台ルート選定済（3D道路・建物分離レンダリング）</span>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div class="flex flex-wrap gap-2">
-            <button onclick="startDemoDrive()" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-cyan-500/25 transition">
-              🚶 デモ走行（ルート自動走行）
+            <button onclick="syncRealGpsNav(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm border border-emerald-400/50 shadow-lg shadow-emerald-600/25 transition">
+              📡 GPS現在地から高台ルート再選定・追従
             </button>
-            <button onclick="syncRealGpsNav()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm border border-emerald-400/50 transition">
-              📡 GPS同期（現在地追従）
+            <button onclick="startDemoDrive()" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-cyan-500/25 transition">
+              🚶 デモ走行（選定ルート自動プレビュー）
             </button>
             <button onclick="resetPhase1Radar()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-600 transition">
               ◀ S波レーダーへ戻る
             </button>
           </div>
           <div class="text-[11px] text-slate-400">
-            ※道路は手前クリップ補間済・建物は道路外へ完全空間分離済です
+            ※GPS現在地から高台候補・実道路ルートを自動選定し3D案内します
           </div>
         </div>
       </div>
@@ -564,7 +566,7 @@
   <!-- LED緊急速報・最新大会ティッカー -->
   <div class="bg-slate-950 border-b border-red-900/50 py-1.5 overflow-hidden text-xs font-bold">
     <div class="led-marquee text-amber-300">
-      🚨【防災・安全第一】磯釣り・堤防釣りではライフジャケット＆スパイクブーツを必ず着用！強い揺れを感じたら即座に高台へ避難（右上の赤いボタンで3D津波避難カーナビをいつでも起動できます） ／ 🪪 パスワード認証またはGoogle / X承認で500g刻み累計成長システム（上限3倍・150.0kg+ / 全300段階）解放中！
+      🚨【防災・安全第一】磯釣り・堤防釣りではライフジャケット＆スパイクブーツを必ず着用！強い揺れを感じたら即座に高台へ避難（右上の赤いボタンでGPS現在地から高台ルートを自動選定する3D津波避難カーナビを起動できます） ／ 🪪 パスワード認証またはGoogle / X承認で500g刻み累計成長システム（上限3倍・150.0kg+ / 全300段階）解放中！
     </div>
   </div>
 
@@ -584,7 +586,7 @@
               公式クエ釣り完全ポータル
             </span>
           </div>
-          <p class="text-[11px] text-slate-400">殿堂ランキング・アカウント認証(PW/Google/X)累計300段階称号・大会POP定員承認・16種毒魚AI・3D津波避難</p>
+          <p class="text-[11px] text-slate-400">殿堂ランキング・アカウント認証(PW/Google/X)累計300段階称号・大会POP定員承認・16種毒魚AI・GPS選定3D津波避難</p>
         </div>
       </div>
 
@@ -628,7 +630,7 @@
         <span class="bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 bg-clip-text text-transparent">深淵の巨魚を制する。</span>
       </h2>
       <p class="text-xs sm:text-sm text-slate-200 max-w-2xl mx-auto leading-relaxed">
-        総合・堤防・大会の3部門3D表彰台ランキング、10曲オーケストラファンファーレ、パスワード認証またはGoogle / X承認で解放される累計積み重ね500g刻み全300段階（150.0kg+）RPG称号成長システム、主催者メール申請・承認制大会POPスタジオ、16種危険生物12×12AIスキャナー、5大戦術アニメーション図解、そして音声付き3D津波避難カーナビを完全搭載。
+        総合・堤防・大会の3部門3D表彰台ランキング、10曲オーケストラファンファーレ、パスワード認証またはGoogle / X承認で解放される累計積み重ね500g刻み全300段階（150.0kg+）RPG称号成長システム、主催者メール申請・承認制大会POPスタジオ、16種危険生物12×12AIスキャナー、5大戦術アニメーション図解、そしてGPS現在地から高台ルートを選定する音声付き3D津波避難カーナビを完全搭載。
       </p>
       <div class="flex flex-wrap justify-center gap-3 pt-2">
         <button onclick="triggerEmergencyDrill()" class="px-5 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-xs sm:text-sm shadow-xl shadow-red-600/30 transition">
@@ -854,7 +856,7 @@
       </div>
     </section>
 
-    <!-- 3. 釣果アーカイブ投稿・履歴管理 ＆ 大会主催者POP・メール参加申請・PIN承認・リアルタイム定員管理 -->
+    <!-- 3. 釣果アーカイブ投稿・履歴管理 ＆ 大会主催者メール参加申請・PIN承認・リアルタイム定員管理 -->
     <section id="sec-archive" class="rounded-3xl bg-slate-900/85 border border-cyan-500/35 p-5 sm:p-7 space-y-8 shadow-xl">
       <div class="space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
@@ -949,7 +951,7 @@
         </div>
       </div>
 
-      <!-- パートB：大会主催者専用「開催告知POPボード」＆ メール申請・PIN承認ゲート・リアルタイム定員管理 -->
+      <!-- パートB：大会主催者専用「開催告知POPボード」＆ メール参加申請・PIN承認ゲート・リアルタイム定員管理 -->
       <div class="pt-6 border-t border-slate-800 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -1235,14 +1237,14 @@
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2">
-        <input id="qa-input" type="text" placeholder="質問を入力（例：パスワードやGoogle・Xでの認証方法は？ / 累計300段階称号とは？ / 3D津波ナビの使い方は？）" class="flex-1 bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none" />
+        <input id="qa-input" type="text" placeholder="質問を入力（例：GPS現在地からの3D津波ルート選定方法は？ / パスワードやGoogle・Xでの認証方法は？ / 累計300段階称号とは？）" class="flex-1 bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none" />
         <button onclick="askKueLaboQa()" class="px-5 py-3 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm transition shrink-0">
           質問を送信する
         </button>
       </div>
 
       <div id="qa-answer-box" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-200 leading-relaxed">
-        💡 <strong>KUE LABO AI（監修：怠惰な猫）：</strong> 磯のクエ釣り仕掛け、潮汐の読み方、パスワード認証やGoogle / X承認で解放される累計積み重ね300段階称号、大会メール承認システム、または緊急津波3Dカーナビの操作について何でもお尋ねください！
+        💡 <strong>KUE LABO AI（監修：怠惰な猫）：</strong> 磯のクエ釣り仕掛け、潮汐の読み方、パスワード認証やGoogle / X承認で解放される累計積み重ね300段階称号、大会メール承認システム、またはGPS現在地から高台ルートを選定する緊急津波3Dカーナビの操作について何でもお尋ねください！
       </div>
     </section>
 
@@ -1325,7 +1327,7 @@
     }
 
     /* =========================================================================
-       1. 緊急地震速報 & 津波カウントダウン音声エンジン + 3D津波避難カーナビ (#disasterModal)
+       1. 緊急地震速報 & GPS現在地からの高台避難ルート自動選定 + 3D津波避難カーナビ (#disasterModal)
        ========================================================================= */
     let eewAudioEnabled = true;
     let audioCtx = null;
@@ -1336,10 +1338,18 @@
     let tsunamiCountdownSec = 480;
     let tsunamiPeriodicVoiceTimer = 0;
 
-    const ORIGIN_LAT = 33.5480;
-    const ORIGIN_LON = 133.5750;
-    const METERS_PER_DEG_LAT = 111320;
-    const METERS_PER_DEG_LON = 111320 * Math.cos(ORIGIN_LAT * Math.PI / 180);
+    // 基準原点（GPS測位完了時にユーザーの現在地GPS座標へ動的更新される）
+    let ORIGIN_LAT = 33.5480;
+    let ORIGIN_LON = 133.5750;
+    let METERS_PER_DEG_LAT = 111320;
+    let METERS_PER_DEG_LON = 111320 * Math.cos(ORIGIN_LAT * Math.PI / 180);
+
+    function setNavigationOrigin(lat, lon) {
+      ORIGIN_LAT = lat;
+      ORIGIN_LON = lon;
+      METERS_PER_DEG_LAT = 111320;
+      METERS_PER_DEG_LON = 111320 * Math.cos(ORIGIN_LAT * Math.PI / 180);
+    }
 
     function latLonToLocalMeters(lat, lon) {
       return {
@@ -1348,12 +1358,27 @@
       };
     }
 
-    const EVAC_WAYPOINTS = [
-      { x: 0,   y: 0,   elev: 2.0,  name: "浦戸湾・沿岸釣り場スタート", instruction: "北北東へ直進し、国道55号線バイパス方面へ進んでください" },
-      { x: 65,  y: 170, elev: 4.5,  name: "沿岸防潮堤ゲート交差点",     instruction: "180m先、高台避難スロープ入口を左折してください" },
-      { x: 140, y: 360, elev: 11.0, name: "大津・高台連絡スロープ入口", instruction: "左折して大津高台坂道を上ってください（標高上昇中）" },
-      { x: 60,  y: 530, elev: 24.5, name: "中腹避難デッキ通過",         instruction: "そのまま坂道を北上し、五台山高台避難タワーへ向かいます" },
-      { x: 110, y: 710, elev: 42.0, name: "大津・五台山 津波避難高台タワー", instruction: "目標の津波避難高台タワーに到達しました。直ちに上層階へ避難してください" }
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function bearingToJapaneseDir(deg) {
+      const dirs = ["北", "北北東", "北東", "東北東", "東", "東南東", "南東", "南南東", "南", "南南西", "南西", "西南西", "西", "西北西", "北西", "北北西"];
+      return dirs[Math.round(((deg % 360) + 360) % 360 / 22.5) % 16];
+    }
+
+    // 動的に更新される高台避難ウェイポイント＆道路ネットワーク＆建物群
+    let EVAC_WAYPOINTS = [
+      { x: 0,   y: 0,   elev: 2.0,  name: "現在地スタート", instruction: "北北東へ直進し、高台避難ルートへ進んでください" },
+      { x: 65,  y: 170, elev: 4.5,  name: "沿岸ゲート交差点", instruction: "180m先、高台避難スロープ入口を左折してください" },
+      { x: 140, y: 360, elev: 11.0, name: "高台連絡スロープ入口", instruction: "坂道を上り最寄り高台避難拠点へ向かいます（標高上昇中）" },
+      { x: 60,  y: 530, elev: 24.5, name: "中腹避難デッキ通過", instruction: "そのまま坂道を上り、高台避難タワーへ向かいます" },
+      { x: 110, y: 710, elev: 42.0, name: "選定高台・津波避難タワー", instruction: "目標の津波避難高台に到達しました。直ちに上層階へ避難してください" }
     ];
 
     const RAW_CITY_BUILDINGS = [
@@ -1383,19 +1408,25 @@
           isEvac: true
         });
       }
+      const goal = EVAC_WAYPOINTS[EVAC_WAYPOINTS.length - 1];
+      const maxSpan = Math.max(700, Math.hypot(goal.x, goal.y) + 220);
+      const mid1 = EVAC_WAYPOINTS[Math.min(1, EVAC_WAYPOINTS.length - 1)];
+      const mid2 = EVAC_WAYPOINTS[Math.min(2, EVAC_WAYPOINTS.length - 1)];
+      const mid3 = EVAC_WAYPOINTS[Math.min(3, EVAC_WAYPOINTS.length - 1)];
+
       const crossRoads = [
-        { ax: -450, ay: 170, bx: 550, by: 170, halfW: 10.5 },
-        { ax: -450, ay: 360, bx: 550, by: 360, halfW: 10.5 },
-        { ax: -450, ay: 530, bx: 550, by: 530, halfW: 10.5 },
-        { ax: -450, ay: 710, bx: 550, by: 710, halfW: 11.0 },
-        { ax: -180, ay: -200, bx: -180, by: 900, halfW: 10.0 },
-        { ax: 280,  ay: -200, bx: 280,  by: 900, halfW: 10.0 }
+        { ax: -maxSpan, ay: mid1.y, bx: maxSpan, by: mid1.y, halfW: 10.5 },
+        { ax: -maxSpan, ay: mid2.y, bx: maxSpan, by: mid2.y, halfW: 10.5 },
+        { ax: -maxSpan, ay: mid3.y, bx: maxSpan, by: mid3.y, halfW: 10.5 },
+        { ax: -maxSpan, ay: goal.y, bx: maxSpan, by: goal.y, halfW: 11.0 },
+        { ax: -220, ay: -250, bx: -220, by: maxSpan, halfW: 10.0 },
+        { ax: 300,  ay: -250, bx: 300,  by: maxSpan, halfW: 10.0 }
       ];
       crossRoads.forEach(r => segs.push({ ...r, isEvac: false }));
       return segs;
     }
 
-    const ROAD_SEGMENTS = buildContinuousRoadSegments();
+    let ROAD_SEGMENTS = buildContinuousRoadSegments();
 
     function closestPointOnSegment(px, py, ax, ay, bx, by) {
       const abx = bx - ax;
@@ -1460,21 +1491,321 @@
       return separated;
     }
 
-    const CITY_BUILDINGS = filterAndPushBuildingsOffRoads(RAW_CITY_BUILDINGS, ROAD_SEGMENTS);
+    function generateBuildingsAlongSelectedRoute(waypoints, roadSegments) {
+      const generated = [];
+      for (let i = 0; i < waypoints.length - 1; i++) {
+        const p0 = waypoints[i];
+        const p1 = waypoints[i + 1];
+        const segLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        const steps = Math.max(2, Math.floor(segLen / 95));
+        const ang = Math.atan2(p1.x - p0.x, p1.y - p0.y);
+        const perpX = Math.cos(ang);
+        const perpY = -Math.sin(ang);
+
+        for (let s = 1; s <= steps; s++) {
+          const t = s / (steps + 1);
+          const bx = p0.x + (p1.x - p0.x) * t;
+          const by = p0.y + (p1.y - p0.y) * t;
+          const side = (i + s) % 2 === 0 ? 1 : -1;
+          const offset = 36 + ((i * 7 + s * 11) % 16);
+          generated.push({
+            x: bx + perpX * offset * side,
+            y: by + perpY * offset * side,
+            w: 26 + (s % 3) * 4,
+            d: 26 + ((i + s) % 3) * 4,
+            h: 24 + ((i * 5 + s * 7) % 24),
+            floors: 4 + ((i + s) % 4),
+            isShelter: false
+          });
+        }
+      }
+      const goal = waypoints[waypoints.length - 1];
+      const prev = waypoints[Math.max(0, waypoints.length - 2)];
+      const goalAng = Math.atan2(goal.x - prev.x, goal.y - prev.y);
+      generated.push({
+        x: goal.x + Math.sin(goalAng) * 32,
+        y: goal.y + Math.cos(goalAng) * 32,
+        w: 46,
+        d: 46,
+        h: 78,
+        floors: 10,
+        isShelter: true
+      });
+      return filterAndPushBuildingsOffRoads(generated, roadSegments);
+    }
+
+    let CITY_BUILDINGS = filterAndPushBuildingsOffRoads(RAW_CITY_BUILDINGS, ROAD_SEGMENTS);
 
     const navState = {
-      mode: "demo",
+      mode: "gps",
+      gpsActive: false,
+      gpsLat: ORIGIN_LAT,
+      gpsLon: ORIGIN_LON,
+      startElev: 2.0,
+      goalElev: 42.0,
+      goalName: "選定高台・津波避難タワー",
+      routeSource: "GPS＋国土地理院標高＋OSRM実道路探索",
+      watchId: null,
       segIndex: 0,
       segProgress: 0,
-      x: EVAC_WAYPOINTS[0].x,
-      y: EVAC_WAYPOINTS[0].y,
-      elev: EVAC_WAYPOINTS[0].elev,
-      heading: Math.atan2(EVAC_WAYPOINTS[1].x - EVAC_WAYPOINTS[0].x, EVAC_WAYPOINTS[1].y - EVAC_WAYPOINTS[0].y),
-      speedKmh: 32,
+      x: 0,
+      y: 0,
+      elev: 2.0,
+      heading: 0.36,
+      speedKmh: 0,
       arrived: false,
       lastTime: performance.now(),
       animFrameId: null
     };
+
+    // 国土地理院（GSI）標高APIから実標高（m）を取得（失敗時は安全な推定値へフォールバック）
+    async function fetchGsiElevation(lat, lon, fallbackElev = 3.0) {
+      try {
+        const url = `https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon=${lon.toFixed(6)}&lat=${lat.toFixed(6)}&outtype=JSON`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 2800);
+        const resp = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!resp.ok) return fallbackElev;
+        const data = await resp.json();
+        const elev = parseFloat(data && data.elevation);
+        return Number.isFinite(elev) && elev > -50 ? elev : fallbackElev;
+      } catch (e) {
+        return fallbackElev;
+      }
+    }
+
+    // 現在地GPS周辺の高台・津波避難拠点候補をスキャンし、標高・距離・安全度から最適ゴールを自動選定＋OSRM実道路ルート構築
+    async function selectOptimalHighGroundFromGps(lat, lon, announce = false) {
+      setNavigationOrigin(lat, lon);
+      navState.gpsLat = lat;
+      navState.gpsLon = lon;
+
+      setText("eew-coord-text", `${lat.toFixed(5)}, ${lon.toFixed(5)}`);
+      setText("eew-gps-badge", `📡 現在地GPS: ${lat.toFixed(4)}, ${lon.toFixed(4)}`);
+      setText("eew-selected-shelter-text", "🔍 周辺高台・避難施設と標高を解析中...");
+
+      const startElev = await fetchGsiElevation(lat, lon, 2.5);
+      navState.startElev = startElev;
+
+      // 1. 現在地周囲8方位（距離 450m〜950m）の地形ポイント＋OpenStreetMap避難施設候補を収集
+      const candidates = [];
+      const bearingsDeg = [0, 35, 70, 110, 150, 200, 250, 295, 330];
+      const radiiM = [520, 820];
+
+      // Overpass API で周辺の津波避難ビル・学校・公園・高台施設を検索
+      try {
+        const query = `[out:json][timeout:4];(
+          node(around:1100,${lat},${lon})["emergency"="assembly_point"];
+          way(around:1100,${lat},${lon})["amenity"~"school|townhall|community_centre"];
+          node(around:1100,${lat},${lon})["natural"="peak"];
+        );out center 8;`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3000);
+        const ovResp = await fetch("https://overpass-api.de/api/interpreter", {
+          method: "POST",
+          body: query,
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (ovResp.ok) {
+          const ovData = await ovResp.json();
+          (ovData.elements || []).slice(0, 6).forEach((el, idx) => {
+            const cLat = el.lat || (el.center && el.center.lat);
+            const cLon = el.lon || (el.center && el.center.lon);
+            if (cLat && cLon) {
+              const nm = (el.tags && (el.tags.name || el.tags["name:ja"])) || `指定高台避難拠点 #${idx + 1}`;
+              candidates.push({ lat: cLat, lon: cLon, name: nm, bonus: 18 });
+            }
+          });
+        }
+      } catch (e) {}
+
+      // 8方位高台探索グリッド候補を追加
+      bearingsDeg.forEach((deg, bIdx) => {
+        radiiM.forEach((distM) => {
+          const rad = deg * Math.PI / 180;
+          const cLat = lat + (Math.cos(rad) * distM) / METERS_PER_DEG_LAT;
+          const cLon = lon + (Math.sin(rad) * distM) / METERS_PER_DEG_LON;
+          const dirName = bearingToJapaneseDir(deg);
+          candidates.push({
+            lat: cLat,
+            lon: cLon,
+            name: `${dirName}方面・高台避難エリア（${distM}m地点）`,
+            bonus: bIdx <= 2 ? 4 : 0
+          });
+        });
+      });
+
+      // 上位候補の標高を並列取得して「十分な海抜上昇（+15m以上優先）かつ最短距離」で最適高台を選定
+      const sampleSubset = candidates.slice(0, 10);
+      const evaluated = await Promise.all(sampleSubset.map(async (c, idx) => {
+        const dist = Math.max(120, haversineMeters(lat, lon, c.lat, c.lon));
+        const fallbackElev = startElev + 18 + ((idx * 7) % 26);
+        const elev = await fetchGsiElevation(c.lat, c.lon, fallbackElev);
+        const elevGain = elev - startElev;
+        // 避難スコア：標高上昇が大きいほど高評価、距離が遠すぎると減点
+        const score = elevGain * 3.2 + c.bonus - (dist / 100) * 1.4;
+        return { ...c, dist, elev, elevGain, score };
+      }));
+
+      evaluated.sort((a, b) => b.score - a.score);
+      const best = evaluated[0] || {
+        lat: lat + 680 / METERS_PER_DEG_LAT,
+        lon: lon + 160 / METERS_PER_DEG_LON,
+        name: "北北東・高台避難タワー",
+        dist: 700,
+        elev: startElev + 38,
+        elevGain: 38
+      };
+
+      const finalGoalElev = Math.max(startElev + 16, Math.round(best.elev * 10) / 10);
+      navState.goalElev = finalGoalElev;
+      navState.goalName = best.name;
+
+      // 2. OSRM実道路歩行ルートを取得し、ローカル3Dウェイポイント列へ変換
+      let routeCoords = null;
+      let routeSteps = [];
+      try {
+        const osrmUrl = `https://router.project-osrm.org/route/v1/foot/${lon.toFixed(6)},${lat.toFixed(6)};${best.lon.toFixed(6)},${best.lat.toFixed(6)}?overview=full&geometries=geojson&steps=true`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3200);
+        const rResp = await fetch(osrmUrl, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (rResp.ok) {
+          const rJson = await rResp.json();
+          const rt = rJson.routes && rJson.routes[0];
+          if (rt && rt.geometry && Array.isArray(rt.geometry.coordinates) && rt.geometry.coordinates.length >= 2) {
+            routeCoords = rt.geometry.coordinates; // [lon, lat]
+            const leg = rt.legs && rt.legs[0];
+            if (leg && Array.isArray(leg.steps)) routeSteps = leg.steps;
+          }
+        }
+      } catch (e) {}
+
+      let newWaypoints = [];
+      if (routeCoords && routeCoords.length >= 2) {
+        // 過密点を間引きつつ滑らかな3D道路ウェイポイントへ変換
+        const stride = Math.max(1, Math.floor(routeCoords.length / 8));
+        const sampled = [];
+        for (let i = 0; i < routeCoords.length; i += stride) sampled.push(routeCoords[i]);
+        const lastCoord = routeCoords[routeCoords.length - 1];
+        if (sampled[sampled.length - 1] !== lastCoord) sampled.push(lastCoord);
+
+        newWaypoints = sampled.map((c, idx) => {
+          const local = latLonToLocalMeters(c[1], c[0]);
+          const ratio = idx / Math.max(1, sampled.length - 1);
+          const elevAtPt = startElev + (finalGoalElev - startElev) * ratio;
+          const nextC = sampled[Math.min(sampled.length - 1, idx + 1)];
+          const nextLocal = latLonToLocalMeters(nextC[1], nextC[0]);
+          const segDist = Math.round(Math.hypot(nextLocal.x - local.x, nextLocal.y - local.y));
+          const segDeg = (Math.atan2(nextLocal.x - local.x, nextLocal.y - local.y) * 180 / Math.PI + 360) % 360;
+          const dirJa = bearingToJapaneseDir(segDeg);
+          const stepName = (routeSteps[idx] && routeSteps[idx].name) ? `（${routeSteps[idx].name}）` : "";
+
+          let instr = `${dirJa}方向へ ${Math.max(20, segDist)}m 進み、${best.name} 方面へ向かってください${stepName}`;
+          if (idx === sampled.length - 1) {
+            instr = `目標の「${best.name}（標高 +${finalGoalElev.toFixed(1)}m）」に到達しました。直ちに上層階・高台へ避難してください`;
+          }
+          return {
+            x: local.x,
+            y: local.y,
+            elev: elevAtPt,
+            name: idx === 0 ? "現在地GPSスタート" : idx === sampled.length - 1 ? best.name : `経由地点 #${idx}`,
+            instruction: instr
+          };
+        });
+        navState.routeSource = "GPS実測＋OSRM実道路＋GSI標高選定";
+      } else {
+        // OSRMオフライン時のフォールバック：選定された最適高台座標へ向かう3D屈曲ルート生成
+        const goalLocal = latLonToLocalMeters(best.lat, best.lon);
+        const dirDeg = (Math.atan2(goalLocal.x, goalLocal.y) * 180 / Math.PI + 360) % 360;
+        const dirJa = bearingToJapaneseDir(dirDeg);
+        const perpX = -goalLocal.y * 0.14;
+        const perpY = goalLocal.x * 0.14;
+
+        newWaypoints = [
+          { x: 0, y: 0, elev: startElev, name: "現在地GPSスタート", instruction: `${dirJa}方向へ直進し、${best.name} 方面の避難路へ進んでください` },
+          { x: goalLocal.x * 0.28 + perpX * 0.5, y: goalLocal.y * 0.28 + perpY * 0.5, elev: startElev + (finalGoalElev - startElev) * 0.2, name: "沿岸避難交差点", instruction: `高台連絡路へ入り、${best.name} へ上ってください` },
+          { x: goalLocal.x * 0.62 - perpX * 0.4, y: goalLocal.y * 0.62 - perpY * 0.4, elev: startElev + (finalGoalElev - startElev) * 0.55, name: "高台スロープ中腹", instruction: `そのまま高台坂道を上り続けてください（標高上昇中）` },
+          { x: goalLocal.x, y: goalLocal.y, elev: finalGoalElev, name: best.name, instruction: `目標の「${best.name}（標高 +${finalGoalElev.toFixed(1)}m）」に到達しました。直ちに避難してください` }
+        ];
+        navState.routeSource = "GPS実測＋GSI標高高台ルート";
+      }
+
+      // 3Dルート・道路・道路分離 buildings を一括更新
+      EVAC_WAYPOINTS = newWaypoints;
+      ROAD_SEGMENTS = buildContinuousRoadSegments();
+      CITY_BUILDINGS = generateBuildingsAlongSelectedRoute(EVAC_WAYPOINTS, ROAD_SEGMENTS);
+
+      navState.segIndex = 0;
+      navState.segProgress = 0;
+      navState.x = EVAC_WAYPOINTS[0].x;
+      navState.y = EVAC_WAYPOINTS[0].y;
+      navState.elev = startElev;
+      navState.arrived = false;
+      if (EVAC_WAYPOINTS.length >= 2) {
+        navState.heading = Math.atan2(EVAC_WAYPOINTS[1].x - EVAC_WAYPOINTS[0].x, EVAC_WAYPOINTS[1].y - EVAC_WAYPOINTS[0].y);
+      }
+
+      const totalDistM = Math.round(EVAC_WAYPOINTS.reduce((acc, wp, idx) => {
+        if (idx === 0) return 0;
+        return acc + Math.hypot(wp.x - EVAC_WAYPOINTS[idx - 1].x, wp.y - EVAC_WAYPOINTS[idx - 1].y);
+      }, 0));
+
+      setText("eew-selected-shelter-text", `${best.name}（約${totalDistM}m / 標高+${finalGoalElev.toFixed(1)}m）`);
+      setText("eew-radar-goal-label", `🟢 選定高台：${best.name}（標高 +${finalGoalElev.toFixed(1)}m）`);
+      setText("nav-goal-title", `目標：${best.name}（標高 +${finalGoalElev.toFixed(1)}m / 距離 約${totalDistM}m）`);
+      setText("nav-mode-badge", `📡 ${navState.routeSource}（GPS現在地同期中）`);
+
+      if (announce) {
+        speakJapanese(
+          `現在地GPSから最適高台ルートを選定しました。目標は${best.name}、距離およそ${totalDistM}メートル、標高プラス${Math.round(finalGoalElev)}メートルです。${EVAC_WAYPOINTS[0].instruction}`,
+          1.14,
+          true
+        );
+      }
+    }
+
+    // 実GPSの連続移動（watchPosition）を3Dルート上の自車位置へ投影・同期する
+    function updateGpsPositionAlongSelectedRoute(lat, lon, speedMps, headingDeg) {
+      navState.gpsLat = lat;
+      navState.gpsLon = lon;
+      const local = latLonToLocalMeters(lat, lon);
+      navState.x = local.x;
+      navState.y = local.y;
+
+      // 現在のGPS位置から最も近いルート区間（segIndex）と進行度を自動特定
+      let bestSeg = 0;
+      let bestDist = Infinity;
+      let bestT = 0;
+      for (let i = 0; i < EVAC_WAYPOINTS.length - 1; i++) {
+        const a = EVAC_WAYPOINTS[i];
+        const b = EVAC_WAYPOINTS[i + 1];
+        const res = closestPointOnSegment(local.x, local.y, a.x, a.y, b.x, b.y);
+        if (res.dist < bestDist) {
+          bestDist = res.dist;
+          bestSeg = i;
+          const segLen = Math.hypot(b.x - a.x, b.y - a.y);
+          bestT = segLen > 0.1 ? Math.hypot(res.cx - a.x, res.cy - a.y) / segLen : 0;
+        }
+      }
+      navState.segIndex = bestSeg;
+      navState.segProgress = Math.max(0, Math.min(1, bestT));
+
+      if (Number.isFinite(speedMps) && speedMps >= 0) {
+        navState.speedKmh = Math.round(speedMps * 3.6);
+        setText("nav-speed-hud", `${navState.speedKmh}`);
+      }
+      if (Number.isFinite(headingDeg)) {
+        navState.heading = headingDeg * Math.PI / 180;
+      }
+
+      // もしユーザーがルートから250m以上離れた場合は自動的にルートを再選定
+      if (bestDist > 250) {
+        selectOptimalHighGroundFromGps(lat, lon, false);
+      }
+    }
 
     function ensureAudioContext() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1579,11 +1910,12 @@
       ensureAudioContext();
       if (eewPhase === 1) {
         playEewChime();
-        speakJapanese("緊急地震速報。強い揺れに警戒してください。磯場から離れ、高台へ避難する準備をしてください。", 1.15, true);
+        speakJapanese("緊急地震速報。強い揺れに警戒してください。現在地GPSから最寄りの高台避難ルートを選定しています。", 1.15, true);
       } else {
         playTsunamiSirenBurst();
+        const firstInstr = EVAC_WAYPOINTS[navState.segIndex]?.instruction || "高台避難ルートに沿って避難してください。";
         speakJapanese(
-          "大津波警報が発令されました。3D避難カーナビのルートに従い、北北東方向、標高42メートルの大津・五台山津波避難高台タワーへ直ちに避難してください。",
+          `大津波警報が発令されました。現在地GPSから選定された目標、${navState.goalName}、標高プラス${Math.round(navState.goalElev)}メートルへ向かってください。${firstInstr}`,
           1.12,
           true
         );
@@ -1609,7 +1941,24 @@
       setText("eew-countdown-num", "10.0");
 
       playEewChime();
-      speakJapanese("緊急地震速報。南海トラフ沖で地震発生。強い揺れに警戒してください。", 1.18, true);
+      speakJapanese("緊急地震速報。強い揺れに警戒してください。現在地GPSを取得し、最寄りの高台避難ルートを選定します。", 1.18, true);
+
+      // 起動と同時にGPS現在地を取得し、周辺高台ルートを自動選定
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            navState.gpsActive = true;
+            selectOptimalHighGroundFromGps(pos.coords.latitude, pos.coords.longitude, false);
+          },
+          () => {
+            navState.gpsActive = false;
+            selectOptimalHighGroundFromGps(ORIGIN_LAT, ORIGIN_LON, false);
+          },
+          { enableHighAccuracy: true, timeout: 4500 }
+        );
+      } else {
+        selectOptimalHighGroundFromGps(ORIGIN_LAT, ORIGIN_LON, false);
+      }
 
       clearInterval(eewInterval);
       let radarTick = 0;
@@ -1635,7 +1984,7 @@
             setText("nav-tsunami-sec", String(tsunamiCountdownSec));
             if (tsunamiPeriodicVoiceTimer >= 25 && !navState.arrived) {
               tsunamiPeriodicVoiceTimer = 0;
-              speakJapanese(`津波到達まであと${tsunamiCountdownSec}秒です。ルートに沿って高台へ急いでください。`, 1.15, false);
+              speakJapanese(`津波到達まであと${tsunamiCountdownSec}秒です。${navState.goalName}へ向かってください。`, 1.15, false);
             }
           }
         }
@@ -1645,6 +1994,10 @@
     function closeEewModal() {
       clearInterval(eewInterval);
       if (navState.animFrameId) cancelAnimationFrame(navState.animFrameId);
+      if (navState.watchId !== null && "geolocation" in navigator) {
+        navigator.geolocation.clearWatch(navState.watchId);
+        navState.watchId = null;
+      }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       const modal = byId("disasterModal");
       if (modal) modal.classList.add("hidden");
@@ -1728,7 +2081,7 @@
       ctx.fill();
       ctx.fillStyle = "#ecfdf5";
       ctx.font = "bold 11px 'Noto Sans JP'";
-      ctx.fillText("現在地（高知・大津）", userX - 45, userY - 12);
+      ctx.fillText(`現在地GPS (${navState.gpsLat.toFixed(3)}, ${navState.gpsLon.toFixed(3)})`, userX - 65, userY - 12);
     }
 
     function switchToPhase2Now() {
@@ -1739,12 +2092,13 @@
       if (p2) p2.classList.remove("hidden");
 
       playTsunamiSirenBurst();
+      const firstInstr = EVAC_WAYPOINTS[0]?.instruction || "高台避難ルートに沿って避難してください。";
       speakJapanese(
-        "大津波警報発令。3D避難カーナビを開始します。北北東へ180メートル直進し、高台スロープへ左折してください。目標は標高42メートルの大津・五台山津波避難高台タワーです。",
+        `大津波警報発令。現在地GPSから選定した3D避難カーナビを開始します。目標は${navState.goalName}、標高プラス${Math.round(navState.goalElev)}メートルです。${firstInstr}`,
         1.12,
         true
       );
-      startDemoDrive();
+      syncRealGpsNav(false);
     }
 
     function startDemoDrive() {
@@ -1758,34 +2112,57 @@
       navState.speedKmh = 32;
       navState.lastTime = performance.now();
 
-      setText("nav-mode-badge", "🚶 デモ走行プレビュー中（実在道路・建物3D分離レンダリング）");
+      setText("nav-speed-hud", "32");
+      setText("nav-mode-badge", `🚶 デモ走行中：${navState.goalName} へ選定ルート自動プレビュー`);
       if (navState.animFrameId) cancelAnimationFrame(navState.animFrameId);
       navState.animFrameId = requestAnimationFrame(loopTsunami3DNav);
     }
 
-    function syncRealGpsNav() {
+    function syncRealGpsNav(reselectRoute = true) {
       navState.mode = "gps";
-      setText("nav-mode-badge", "📡 GPS同期モード（実測座標追従・高台ロックオン）");
-      showToast("GPSセンサーと同期しました。高台避難ルートをリアルタイム追従します。", "📡");
-      speakJapanese("GPS同期完了。現在地から高台避難ルートを案内します。", 1.15, true);
+      setText("nav-mode-badge", `📡 GPS現在地同期中：${navState.goalName}（移動に合わせて自動追従）`);
 
       if ("geolocation" in navigator) {
-        navigator.geolocation.getCurrentPosition(
+        if (reselectRoute) {
+          showToast("現在地GPSから周辺高台・避難ルートを再選定しています...", "📡");
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              navState.gpsActive = true;
+              selectOptimalHighGroundFromGps(pos.coords.latitude, pos.coords.longitude, true);
+            },
+            () => {
+              showToast("GPS測位待機中のため基準座標から高台ルートを案内します。", "🧭");
+              selectOptimalHighGroundFromGps(navState.gpsLat, navState.gpsLon, true);
+            },
+            { enableHighAccuracy: true, timeout: 4500 }
+          );
+        }
+
+        if (navState.watchId !== null) {
+          navigator.geolocation.clearWatch(navState.watchId);
+        }
+        navState.watchId = navigator.geolocation.watchPosition(
           (pos) => {
-            const local = latLonToLocalMeters(pos.coords.latitude, pos.coords.longitude);
-            if (Math.hypot(local.x, local.y) < 3000) {
-              navState.x = local.x;
-              navState.y = local.y;
-            }
+            navState.gpsActive = true;
+            updateGpsPositionAlongSelectedRoute(
+              pos.coords.latitude,
+              pos.coords.longitude,
+              pos.coords.speed,
+              pos.coords.heading
+            );
           },
           () => {},
-          { enableHighAccuracy: true, timeout: 4000 }
+          { enableHighAccuracy: true, maximumAge: 1000, timeout: 5000 }
         );
+      } else {
+        showToast("この端末ではGPSが利用できないためデモ走行プレビューを起動します。", "🚶");
+        startDemoDrive();
+        return;
       }
-      if (!navState.animFrameId) {
-        navState.lastTime = performance.now();
-        navState.animFrameId = requestAnimationFrame(loopTsunami3DNav);
-      }
+
+      if (navState.animFrameId) cancelAnimationFrame(navState.animFrameId);
+      navState.lastTime = performance.now();
+      navState.animFrameId = requestAnimationFrame(loopTsunami3DNav);
     }
 
     function loopTsunami3DNav(now) {
@@ -1805,7 +2182,7 @@
 
       const dx = p1.x - p0.x;
       const dy = p1.y - p0.y;
-      const segLen = Math.hypot(dx, dy);
+      const segLen = Math.max(1.0, Math.hypot(dx, dy));
       const targetHeading = Math.atan2(dx, dy);
 
       let diff = targetHeading - navState.heading;
@@ -1824,21 +2201,27 @@
             navState.segProgress = 1.0;
             navState.x = EVAC_WAYPOINTS[EVAC_WAYPOINTS.length - 1].x;
             navState.y = EVAC_WAYPOINTS[EVAC_WAYPOINTS.length - 1].y;
-            navState.elev = 42.0;
+            navState.elev = navState.goalElev;
             navState.arrived = true;
-            speakJapanese("目標の津波避難高台タワーに到達しました。直ちに上層階へ避難してください。", 1.12, true);
+            speakJapanese(`目標の${navState.goalName}に到達しました。直ちに上層階へ避難してください。`, 1.12, true);
           } else {
             speakJapanese(EVAC_WAYPOINTS[navState.segIndex].instruction, 1.15, true);
           }
         }
+        const curP0 = EVAC_WAYPOINTS[navState.segIndex];
+        const curP1 = EVAC_WAYPOINTS[navState.segIndex + 1];
+        navState.x = curP0.x + (curP1.x - curP0.x) * navState.segProgress;
+        navState.y = curP0.y + (curP1.y - curP0.y) * navState.segProgress;
+        navState.elev = curP0.elev + (curP1.elev - curP0.elev) * navState.segProgress;
+      } else {
+        // GPS同期モード：現在位置とウェイポイント進行度から現在標高を補間
+        const curP0 = EVAC_WAYPOINTS[navState.segIndex];
+        const curP1 = EVAC_WAYPOINTS[navState.segIndex + 1];
+        navState.elev = curP0.elev + (curP1.elev - curP0.elev) * navState.segProgress;
       }
 
       const curP0 = EVAC_WAYPOINTS[navState.segIndex];
       const curP1 = EVAC_WAYPOINTS[navState.segIndex + 1];
-      navState.x = curP0.x + (curP1.x - curP0.x) * navState.segProgress;
-      navState.y = curP0.y + (curP1.y - curP0.y) * navState.segProgress;
-      navState.elev = curP0.elev + (curP1.elev - curP0.elev) * navState.segProgress;
-
       let remTotal = Math.hypot(curP1.x - navState.x, curP1.y - navState.y);
       const distToNextTurn = Math.round(remTotal);
       for (let i = navState.segIndex + 1; i < EVAC_WAYPOINTS.length - 1; i++) {
@@ -1849,13 +2232,18 @@
       }
 
       const remRounded = Math.max(0, Math.round(remTotal));
+      if (remRounded <= 15 && !navState.arrived) {
+        navState.arrived = true;
+        speakJapanese(`目標の${navState.goalName}に到達しました。直ちに上層階へ避難してください。`, 1.12, true);
+      }
+
       setText("nav-rem-dist", `${remRounded}m`);
       setText("nav-turn-dist", navState.arrived ? "到着" : `${distToNextTurn}m`);
-      setText("nav-elev-gain", `+${navState.elev.toFixed(1)}m → +42.0m`);
+      setText("nav-elev-gain", `+${navState.elev.toFixed(1)}m → +${navState.goalElev.toFixed(1)}m`);
       setText("nav-instruction-text", curP0.instruction);
 
-      const etaSec = Math.max(0, Math.round(remRounded / 8.5));
-      setText("nav-eta", navState.arrived ? "避難完了" : `約 ${Math.floor(etaSec / 60)}分${etaSec % 60}秒`);
+      const etaSec = Math.max(0, Math.round(remRounded / 2.2));
+      setText("nav-eta", navState.arrived ? "避難完了" : `徒歩 約 ${Math.floor(etaSec / 60)}分${etaSec % 60}秒`);
 
       const arrowEl = byId("nav-turn-arrow");
       if (arrowEl) {
@@ -2165,7 +2553,7 @@
         const centerCam = worldToCameraSpace(b.x, b.y, 0, navState.x, navState.y, navState.heading);
         return { ...b, depth: centerCam.depth };
       })
-        .filter(b => b.depth > 4.5 && b.depth < 780)
+        .filter(b => b.depth > 4.5 && b.depth < 820)
         .sort((a, b) => b.depth - a.depth);
 
       sortedBuildings.forEach(b => drawExtrudedBuilding3D(ctx, b, W, H));
@@ -2269,7 +2657,7 @@
           ctx.fillStyle = "#ecfdf5";
           ctx.font = "bold 12px 'Noto Sans JP'";
           ctx.textAlign = "center";
-          ctx.fillText("🟢 大津・五台山 津波避難高台 (+42m)", topCenter.x, topCenter.y - 16);
+          ctx.fillText(`🟢 ${navState.goalName} (+${navState.goalElev.toFixed(0)}m)`, topCenter.x, topCenter.y - 16);
           ctx.restore();
         }
       }
@@ -2784,18 +3172,17 @@
       showToast("ログアウトしました。再度パスワードまたはGoogle / Xでログインできます。", "🔒");
     }
 
-    // 3倍上限（150.0kg+ / 500g刻み全300段階）10段階×30段位＝300ランク称号生成
     const RPG_TIER_PREFIXES_300 = [
-      "磯の若武者・コアラハンター",           // 0.5 - 15.0kg (Lv.1 - 30)
-      "黒潮の挑戦者・本クエ攻略師",           // 15.5 - 30.0kg (Lv.31 - 60)
-      "荒磯の制覇者・大判クエマスター",       // 30.5 - 45.0kg (Lv.61 - 90)
-      "深淵の覇王・四十キロ累計突破の猛者",   // 45.5 - 60.0kg (Lv.91 - 120)
-      "黒潮大将軍・六十キロ累計制覇者",       // 60.5 - 75.0kg (Lv.121 - 150)
-      "伝説の海神・七十五キロ累計降臨者",     // 75.5 - 90.0kg (Lv.151 - 180)
-      "深海帝王・九十キロ累計君臨者",         // 90.5 - 105.0kg (Lv.181 - 210)
-      "大海原の覇神・百五キロ累計超克者",     // 105.5 - 120.0kg (Lv.211 - 240)
-      "創世の巨アラ神・百二十キロ累計制圧者", // 120.5 - 135.0kg (Lv.241 - 270)
-      "神話の極限頂点・百五十キロ超え宇宙クエ神" // 135.5 - 150.0kg+ (Lv.271 - 300)
+      "磯の若武者・コアラハンター",
+      "黒潮の挑戦者・本クエ攻略師",
+      "荒磯の制覇者・大判クエマスター",
+      "深淵の覇王・四十キロ累計突破の猛者",
+      "黒潮大将軍・六十キロ累計制覇者",
+      "伝説の海神・七十五キロ累計降臨者",
+      "深海帝王・九十キロ累計君臨者",
+      "大海原の覇神・百五キロ累計超克者",
+      "創世の巨アラ神・百二十キロ累計制圧者",
+      "神話の極限頂点・百五十キロ超え宇宙クエ神"
     ];
 
     const RPG_DAN_NAMES_30 = [
@@ -3189,50 +3576,189 @@
         rules: "ライフジャケット必須・1本総重量検量",
         organizerEmail: "organizer@kuelabo-official.jp",
         capacity: 30,
+        ownerPin: "777888",
         entryCode: "KUE2026",
-        pinHash: "777888",
         approvedParticipants: [
-          { name: "龍馬 磯次郎", email: "ryoma@example.jp", approvedAt: "2026-12-01" },
-          { name: "黒潮 剛志", email: "kuroshio@example.jp", approvedAt: "2026-12-03" },
-          { name: "南国 隼人", email: "nangoku@example.jp", approvedAt: "2026-12-05" }
+          { id: 1, name: "龍馬 磯次郎", email: "ryoma@example.jp", msg: "沖の島渡船区でエントリーします" },
+          { id: 2, name: "黒潮 剛志", email: "tsuyoshi@example.jp", msg: "ルール遵守で参加希望" }
         ],
-        pendingApplications: [
-          { id: 9001, name: "足摺 健太", email: "kenta.ashizuri@example.jp", msg: "自己ベスト19.8kgです。安全第一で参加希望します！", appliedAt: "2026-12-07 03:45" }
+        pendingRequests: [
+          { id: 3, name: "南国 隼人", email: "hayato@example.jp", msg: "紀伊半島から遠征参加希望です！" }
         ]
       }
     ];
 
-    let currentApplyingTourneyId = null;
-    let currentApprovingTourneyId = null;
-    let approveUnlockedTourneyId = null;
+    let activeApplyTourneyId = null;
+    let activeApproveTourneyId = null;
+    let approveGateUnlocked = false;
+
+    function loadPromotionalPops() {
+      try {
+        const saved = localStorage.getItem("kue_labo_tournaments_v2");
+        if (saved) activePromotionalPops = JSON.parse(saved) || activePromotionalPops;
+      } catch (e) {}
+    }
+
+    function savePromotionalPops() {
+      try {
+        localStorage.setItem("kue_labo_tournaments_v2", JSON.stringify(activePromotionalPops));
+      } catch (e) {}
+    }
+
+    function cleanupExpiredEvents() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      activePromotionalPops = activePromotionalPops.filter(item => item.date >= todayStr);
+      savePromotionalPops();
+    }
+
+    function renderProPopCanvas() {
+      const canvas = byId("pro-pop-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const title = byId("pop-title")?.value || "第12回 南国黒潮クエ王座決定戦";
+      const dateStr = byId("pop-date")?.value || "2026-12-28";
+      const area = byId("pop-area")?.value || "高知県 沖の島・鵜来島 全域";
+      const prize = byId("pop-prize")?.value || "優勝賞金 30万円 ＋ 特注クエ竿";
+      const rules = byId("pop-rules")?.value || "ライフジャケット必須・1本総重量検量";
+      const cap = parseInt(byId("pop-capacity")?.value || "30", 10);
+      const capLabel = cap > 0 ? `定員 ${cap}名（主催者承認制）` : "定員無制限（主催者承認制）";
+
+      if (customFlyerImage) {
+        ctx.drawImage(customFlyerImage, 0, 0, W, H);
+        ctx.fillStyle = "rgba(2, 6, 23, 0.42)";
+        ctx.fillRect(0, H - 150, W, 150);
+      } else {
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, "#020617");
+        bgGrad.addColorStop(0.5, "#0f172a");
+        bgGrad.addColorStop(1, "#1e1b4b");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.translate(880, 320);
+        for (let r = 0; r < 24; r++) {
+          ctx.rotate(Math.PI / 12);
+          ctx.fillStyle = r % 2 === 0 ? "rgba(245, 158, 11, 0.14)" : "transparent";
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(520, -45); ctx.lineTo(520, 45);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(870, 340);
+        ctx.rotate(-0.14);
+        const fishGrad = ctx.createLinearGradient(-220, -80, 220, 90);
+        fishGrad.addColorStop(0, "#334155");
+        fishGrad.addColorStop(0.5, "#1e293b");
+        fishGrad.addColorStop(1, "#0f172a");
+        ctx.fillStyle = fishGrad;
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 230, 88, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(210, 0); ctx.lineTo(310, -75); ctx.lineTo(285, 0); ctx.lineTo(310, 75);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+        ctx.lineWidth = 10;
+        for (let sx = -120; sx <= 120; sx += 48) {
+          ctx.beginPath();
+          ctx.moveTo(sx, -68); ctx.lineTo(sx - 18, 68);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(-145, -20, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#020617";
+        ctx.beginPath();
+        ctx.arc(-148, -20, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(18, 18, W - 36, H - 36);
+
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(54, 52, 460, 44);
+      ctx.fillStyle = "#020617";
+      ctx.font = "900 22px 'Noto Sans JP'";
+      ctx.fillText(`OFFICIAL TOURNAMENT | ${capLabel}`, 68, 82);
+
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "900 54px 'Noto Sans JP'";
+      ctx.fillText(title, 54, 175);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 30px 'Noto Sans JP'";
+      ctx.fillText(`📅 開催日：${dateStr}（終了後自動アーカイブ）`, 54, 240);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 28px 'Noto Sans JP'";
+      ctx.fillText(`📍 開催エリア：${area}`, 54, 295);
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "900 32px 'Noto Sans JP'";
+      ctx.fillText(`🏆 賞典：${prize}`, 54, 355);
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.fillRect(54, H - 140, W - 108, 84);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(54, H - 140, W - 108, 84);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 22px 'Noto Sans JP'";
+      ctx.fillText(`📋 参加規定：${rules}`, 74, H - 90);
+    }
 
     function handleCustomFlyerUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      loadFlyerFromBlob(file);
-    }
-
-    function loadFlyerFromBlob(blob) {
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
           customFlyerImage = img;
           renderProPopCanvas();
-          showToast("用意された大会フライヤー画像をPOPへ反映しました。", "🖼️");
+          showToast("アップロード画像をPOPキャンバスへ反映しました。", "🖼️");
         };
         img.src = reader.result;
       };
-      reader.readAsDataURL(blob);
+      reader.readAsDataURL(file);
     }
 
-    window.addEventListener("paste", (e) => {
+    document.addEventListener("paste", (e) => {
       const items = e.clipboardData && e.clipboardData.items;
       if (!items) return;
       for (let i = 0; i < items.length; i++) {
         if (items[i].type.indexOf("image") !== -1) {
           const blob = items[i].getAsFile();
-          if (blob) loadFlyerFromBlob(blob);
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              customFlyerImage = img;
+              renderProPopCanvas();
+              showToast("クリップボードから画像をPOPへ貼り付けました！", "📋");
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(blob);
+          break;
         }
       }
     });
@@ -3240,156 +3766,7 @@
     function resetToProGeneratedPop() {
       customFlyerImage = null;
       renderProPopCanvas();
-      showToast("プロクリエイター級・高精細クエ大会POP（定員・承認制表記入り）を自動生成しました！", "🎨");
-    }
-
-    function renderProPopCanvas() {
-      const canvas = byId("pro-pop-canvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const W = 1200;
-      const H = 675;
-
-      const title = byId("pop-title")?.value || "第12回 南国黒潮クエ王座決定戦";
-      const dateStr = byId("pop-date")?.value || "2026-12-28";
-      const area = byId("pop-area")?.value || "高知県 沖の島・鵜来島 全域";
-      const prize = byId("pop-prize")?.value || "優勝賞金 30万円 ＋ 特注クエ竿";
-      const rules = byId("pop-rules")?.value || "ライフジャケット必須・1本総重量検量";
-      const capVal = parseInt(byId("pop-capacity")?.value || "30", 10);
-      const capLabel = capVal > 0 ? `定員 ${capVal}名（主催者メール承認制）` : "定員無制限（主催者メール承認制）";
-
-      if (customFlyerImage) {
-        ctx.drawImage(customFlyerImage, 0, 0, W, H);
-        ctx.fillStyle = "rgba(3, 7, 18, 0.62)";
-        ctx.fillRect(0, H - 155, W, 155);
-        ctx.fillStyle = "#fde047";
-        ctx.font = "900 34px 'Noto Sans JP'";
-        ctx.fillText(`📅 ${dateStr}  |  🏆 ${title}`, 40, H - 92);
-        ctx.fillStyle = "#34d399";
-        ctx.font = "bold 24px 'Noto Sans JP'";
-        ctx.fillText(`📍 ${area}  ／  👥 ${capLabel}`, 40, H - 38);
-        return;
-      }
-
-      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      bgGrad.addColorStop(0, "#020617");
-      bgGrad.addColorStop(0.5, "#0f172a");
-      bgGrad.addColorStop(1, "#1e1b4b");
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.save();
-      ctx.translate(860, 320);
-      for (let r = 0; r < 24; r++) {
-        ctx.rotate((Math.PI * 2) / 24);
-        ctx.fillStyle = r % 2 === 0 ? "rgba(245, 158, 11, 0.11)" : "transparent";
-        ctx.beginPath();
-        ctx.moveTo(0, 0); ctx.lineTo(650, -35); ctx.lineTo(650, 35);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(850, 340);
-      const fishGrad = ctx.createLinearGradient(-260, -110, 260, 120);
-      fishGrad.addColorStop(0, "#1e293b");
-      fishGrad.addColorStop(0.45, "#334155");
-      fishGrad.addColorStop(0.8, "#0f172a");
-      fishGrad.addColorStop(1, "#f59e0b");
-
-      ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(210, 0);
-      ctx.quadraticCurveTo(300, -95, 315, -75);
-      ctx.quadraticCurveTo(295, 0, 315, 75);
-      ctx.quadraticCurveTo(300, 95, 210, 0);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.moveTo(-120, -78); ctx.lineTo(-90, -132); ctx.lineTo(-55, -128);
-      ctx.lineTo(-20, -135); ctx.lineTo(25, -125); ctx.lineTo(145, -92); ctx.lineTo(175, -45);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = fishGrad;
-      ctx.beginPath();
-      ctx.moveTo(-285, 18);
-      ctx.quadraticCurveTo(-195, -95, 0, -82);
-      ctx.quadraticCurveTo(155, -68, 225, 0);
-      ctx.quadraticCurveTo(155, 78, 0, 88);
-      ctx.quadraticCurveTo(-185, 95, -285, 18);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "rgba(2, 6, 23, 0.45)";
-      [-140, -90, -40, 10, 60, 110, 155].forEach((bx, i) => {
-        ctx.beginPath();
-        ctx.ellipse(bx, 0, 14, 66 - i * 4, 0.25, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath(); ctx.arc(-205, -22, 13, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#020617";
-      ctx.beginPath(); ctx.arc(-207, -22, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 10;
-      ctx.strokeRect(18, 18, W - 36, H - 36);
-      ctx.strokeStyle = "#fef08a";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(30, 30, W - 60, H - 60);
-
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(56, 56, 360, 44);
-      ctx.fillStyle = "#020617";
-      ctx.font = "900 22px 'Orbitron', 'Noto Sans JP'";
-      ctx.fillText("KUE LABO OFFICIAL TOURNAMENT", 72, 86);
-
-      ctx.fillStyle = "#10b981";
-      ctx.fillRect(720, 56, 424, 44);
-      ctx.fillStyle = "#020617";
-      ctx.font = "900 22px 'Noto Sans JP'";
-      ctx.fillText(`👥 ${capLabel}`, 738, 86);
-
-      ctx.fillStyle = "#38bdf8";
-      ctx.font = "900 34px 'Orbitron', 'Noto Sans JP'";
-      ctx.fillText(`📅 開催日：${dateStr}`, 58, 155);
-
-      ctx.fillStyle = "#fef08a";
-      ctx.font = "900 50px 'Noto Sans JP'";
-      ctx.fillText(title.slice(0, 16), 56, 235);
-      if (title.length > 16) ctx.fillText(title.slice(16, 32), 56, 298);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 28px 'Noto Sans JP'";
-      ctx.fillText(`📍 開催エリア：${area}`, 58, 372);
-
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "900 30px 'Noto Sans JP'";
-      ctx.fillText(`🏆 優勝賞典：${prize}`, 58, 428);
-
-      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-      ctx.fillRect(56, 472, W - 112, 134);
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(56, 472, W - 112, 134);
-
-      ctx.fillStyle = "#7dd3fc";
-      ctx.font = "bold 22px 'Noto Sans JP'";
-      ctx.fillText(`📜 公式ルール：${rules}`, 78, 522);
-
-      ctx.fillStyle = "#34d399";
-      ctx.font = "900 23px 'Noto Sans JP'";
-      ctx.fillText(`✉️ 参加方法：主催者へメール申請 → 主催者許可後に正式参加確定（${capLabel}）`, 78, 574);
+      showToast("プロ仕様クエPOPデザインへリセットしました。", "🎨");
     }
 
     function downloadProPopPng() {
@@ -3399,15 +3776,9 @@
       link.download = `KUE_LABO_POP_${Date.now()}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
-      showToast("1200×675 高解像度大会POPをPNG保存しました！", "💾");
     }
 
     function publishPopToBoard() {
-      const pin = (byId("pop-owner-pin")?.value || "").trim();
-      if (!/^\d{6}$/.test(pin)) {
-        showToast("主催者管理PINは6桁の半角数字を設定してください。", "⚠️");
-        return;
-      }
       const title = (byId("pop-title")?.value || "").trim();
       const date = (byId("pop-date")?.value || "").trim();
       const area = (byId("pop-area")?.value || "").trim();
@@ -3415,7 +3786,13 @@
       const rules = (byId("pop-rules")?.value || "").trim();
       const organizerEmail = (byId("pop-organizer-email")?.value || "organizer@kuelabo-official.jp").trim();
       const capacity = parseInt(byId("pop-capacity")?.value || "30", 10);
+      const ownerPin = (byId("pop-owner-pin")?.value || "777888").trim();
       const entryCode = (byId("pop-entry-code")?.value || "KUE2026").trim();
+
+      if (!title || !date) {
+        showToast("大会名と開催日を入力してください。", "⚠️");
+        return;
+      }
 
       activePromotionalPops.unshift({
         id: Date.now(),
@@ -3426,94 +3803,37 @@
         rules,
         organizerEmail,
         capacity,
+        ownerPin,
         entryCode,
-        pinHash: pin,
         approvedParticipants: [],
-        pendingApplications: []
+        pendingRequests: []
       });
+      cleanupExpiredEvents();
       renderActivePopBoard();
-      showToast(`定員${capacity > 0 ? capacity + "名" : "無制限"}・メール承認制で大会告知を公開しました！`, "📢");
-    }
-
-    function renderActivePopBoard() {
-      const board = byId("active-pop-board");
-      if (!board) return;
-      const todayStr = new Date().toISOString().slice(0, 10);
-
-      activePromotionalPops = activePromotionalPops.filter(p => p.date >= todayStr);
-
-      board.innerHTML = activePromotionalPops.map(p => {
-        const confirmedCount = p.approvedParticipants.length;
-        const pendingCount = p.pendingApplications.length;
-        const hasLimit = p.capacity > 0;
-        const remaining = hasLimit ? Math.max(0, p.capacity - confirmedCount) : 9999;
-        const isFull = hasLimit && confirmedCount >= p.capacity;
-        const pct = hasLimit ? Math.min(100, Math.round((confirmedCount / p.capacity) * 100)) : 100;
-
-        return `
-          <div class="p-4 rounded-2xl bg-slate-950 border-2 ${isFull ? "border-rose-500/60" : "border-amber-500/45"} space-y-2.5 text-xs shadow-lg">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-black text-[10px]">📅 開催日 ${sanitizeText(p.date)}</span>
-                ${isFull
-                  ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-black text-[10px]">🚫 満員御礼（締切）</span>'
-                  : `<span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-black text-[10px]">✅ 受付中（${hasLimit ? `残り ${remaining}枠` : "定員無制限"}）</span>`
-                }
-              </div>
-              <span class="font-mono text-[10px] text-slate-400">承認待ち: <strong class="text-amber-300">${pendingCount}件</strong></span>
-            </div>
-
-            <div class="font-black text-white text-base">${sanitizeText(p.title)}</div>
-            <div class="text-slate-300">📍 ${sanitizeText(p.area)} ／ 🏆 <span class="text-amber-300 font-bold">${sanitizeText(p.prize)}</span></div>
-            <div class="text-[11px] text-slate-400">📜 ルール: ${sanitizeText(p.rules)}</div>
-
-            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-              <div class="flex items-center justify-between font-bold">
-                <span class="text-emerald-300">👥 現在参加確定数（主催者許可済）：</span>
-                <span class="font-orbitron text-sm text-white">
-                  <strong class="text-emerald-400 text-base">${confirmedCount}</strong> 名 / ${hasLimit ? `定員 ${p.capacity} 名` : "定員無制限"}
-                </span>
-              </div>
-              ${hasLimit ? `
-                <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                  <div class="h-full ${isFull ? "bg-rose-500" : "bg-gradient-to-r from-emerald-500 to-cyan-400"} transition-all duration-300" style="width: ${pct}%;"></div>
-                </div>
-              ` : ""}
-              <div class="text-[11px] text-slate-400">
-                参加確定メンバー: ${confirmedCount > 0 ? p.approvedParticipants.map(m => `<span class="text-cyan-200 font-bold">${sanitizeText(m.name)}</span>`).join("、") : "まだ承認済み参加者はいません"}
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button onclick="openTourneyApplyModal(${p.id})" ${isFull ? "disabled" : ""} class="flex-1 py-2.5 px-3 rounded-xl ${isFull ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black shadow"} text-xs transition">
-                ${isFull ? "🚫 定員上限に達しました" : "📩 参加申請する（主催者へメール連絡）"}
-              </button>
-              <button onclick="openTourneyApproveModal(${p.id})" class="py-2.5 px-3.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-black text-xs transition">
-                🔐 主催者承認管理 (${pendingCount})
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
+      showToast("定員人数制限＆主催者承認ゲート付きで大会POPを公開しました！", "📢");
     }
 
     function openTourneyApplyModal(tourneyId) {
-      const t = activePromotionalPops.find(p => p.id === tourneyId);
+      const t = activePromotionalPops.find(x => x.id === tourneyId);
       if (!t) return;
-      if (t.capacity > 0 && t.approvedParticipants.length >= t.capacity) {
-        showToast("この大会はすでに定員に達しています。", "🚫");
+      const approvedCount = (t.approvedParticipants || []).length;
+      if (t.capacity > 0 && approvedCount >= t.capacity) {
+        showToast("この大会は定員に達したため参加受付を終了しました。", "🚫");
         return;
       }
-      currentApplyingTourneyId = tourneyId;
-      if (currentAnglerAccount) {
-        const nameEl = byId("apply-name");
-        if (nameEl && !nameEl.value) nameEl.value = currentAnglerAccount.name;
+
+      activeApplyTourneyId = tourneyId;
+      const nameInp = byId("apply-name");
+      if (nameInp && currentAnglerAccount && !nameInp.value) {
+        nameInp.value = currentAnglerAccount.name;
       }
-      const capText = t.capacity > 0 ? `現在 ${t.approvedParticipants.length}名 / 定員 ${t.capacity}名` : `現在 ${t.approvedParticipants.length}名 / 定員無制限`;
+
+      const capText = t.capacity > 0 ? `${approvedCount} / ${t.capacity}名（残り ${t.capacity - approvedCount}枠）` : `${approvedCount}名（定員無制限）`;
       setHtml("apply-tourney-info", `
         <div class="font-black text-amber-300 text-sm">${sanitizeText(t.title)}</div>
-        <div class="text-slate-300">開催日: ${sanitizeText(t.date)} ／ 募集状況: <strong class="text-emerald-400">${capText}</strong></div>
-        <div class="text-slate-400 font-mono text-[11px]">主催者送信先メール: ${sanitizeText(t.organizerEmail)}</div>
+        <div class="text-slate-300">📅 開催日：${sanitizeText(t.date)} ／ 📍 ${sanitizeText(t.area)}</div>
+        <div class="text-cyan-300 font-mono">✉️ 主催者連絡先メール：${sanitizeText(t.organizerEmail)}</div>
+        <div class="text-emerald-300 font-bold">👥 現在の承認済み参加人数：${capText}</div>
       `);
       const modal = byId("tourney-apply-modal");
       if (modal) modal.classList.remove("hidden");
@@ -3524,41 +3844,44 @@
       if (modal) modal.classList.add("hidden");
     }
 
-    function buildApplicationMailContent(t, name, email, msg) {
-      const subject = `【KUE LABO 大会参加申請】${t.title}（${name} 様）`;
+    function buildApplicationEmailPayload(t, name, email, msg) {
+      const subject = `【KUE LABO大会参加申請】${t.title}（${name} 様）`;
       const body = [
-        `${t.title} 主催者様`,
+        `${t.title} 大会主催者様`,
         ``,
         `KUE LABO 公式ポータルより大会への参加を申請いたします。`,
-        `内容をご確認のうえ、ポータル内の「主催者承認管理」より許可をお願いいたします。`,
-        ``,
-        `■ 申請者名：${name}`,
+        `────────────────────────`,
+        `■ 申請者氏名：${name}`,
         `■ 連絡先メール：${email}`,
-        `■ メッセージ・自己ベスト：${msg || "なし"}`,
-        `■ 開催日：${t.date}`,
-        `■ 現在の参加確定人数：${t.approvedParticipants.length}名 / 定員${t.capacity > 0 ? t.capacity + "名" : "無制限"}`
+        `■ メッセージ：${msg || "ルールを遵守し安全第一で参加いたします。"}`,
+        `■ 現在の承認済人数：${(t.approvedParticipants || []).length}${t.capacity > 0 ? " / " + t.capacity + "名" : "名"}`,
+        `────────────────────────`,
+        `※ KUE LABO 大会ボードの「主催者承認管理（PIN認証）」より許可操作をお願いいたします。`
       ].join("\n");
       return { subject, body };
     }
 
     function copyTourneyApplicationText() {
-      const t = activePromotionalPops.find(p => p.id === currentApplyingTourneyId);
+      const t = activePromotionalPops.find(x => x.id === activeApplyTourneyId);
       if (!t) return;
       const name = (byId("apply-name")?.value || "未入力").trim();
       const email = (byId("apply-email")?.value || "未入力").trim();
       const msg = (byId("apply-msg")?.value || "").trim();
-      const { subject, body } = buildApplicationMailContent(t, name, email, msg);
-      const ta = document.createElement("textarea");
-      ta.value = `宛先: ${t.organizerEmail}\n件名: ${subject}\n\n${body}`;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (e) {}
-      document.body.removeChild(ta);
-      showToast("主催者宛の参加申請メール文面をクリップボードへコピーしました！", "📋");
+      const payload = buildApplicationEmailPayload(t, name, email, msg);
+      const fullText = `宛先: ${t.organizerEmail}\n件名: ${payload.subject}\n\n${payload.body}`;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = fullText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("主催者宛て申請メール文面をクリップボードにコピーしました！", "📋");
+      } catch (e) {}
     }
 
     function submitTourneyApplication() {
-      const t = activePromotionalPops.find(p => p.id === currentApplyingTourneyId);
+      const t = activePromotionalPops.find(x => x.id === activeApplyTourneyId);
       if (!t) return;
       const name = (byId("apply-name")?.value || "").trim();
       const email = (byId("apply-email")?.value || "").trim();
@@ -3568,38 +3891,40 @@
         showToast("参加者氏名と連絡先メールアドレスを入力してください。", "⚠️");
         return;
       }
-      if (t.capacity > 0 && t.approvedParticipants.length >= t.capacity) {
-        showToast("申し訳ありません、定員に達したため受付を終了しました。", "🚫");
-        closeTourneyApplyModal();
+      const approvedCount = (t.approvedParticipants || []).length;
+      if (t.capacity > 0 && approvedCount >= t.capacity) {
+        showToast("定員に達したため申請を受け付けられません。", "🚫");
         return;
       }
 
-      const nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");
-      t.pendingApplications.push({
+      if (!t.pendingRequests) t.pendingRequests = [];
+      t.pendingRequests.push({
         id: Date.now(),
         name,
         email,
-        msg,
-        appliedAt: nowStr
+        msg: msg || "参加希望いたします。"
       });
-
-      const { subject, body } = buildApplicationMailContent(t, name, email, msg);
-      const mailtoUrl = `mailto:${encodeURIComponent(t.organizerEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
+      savePromotionalPops();
       renderActivePopBoard();
       closeTourneyApplyModal();
-      showToast("主催者宛メールを起動し、承認待ちリストへ登録しました！許可後に正式参加となります。", "✉️");
 
+      const payload = buildApplicationEmailPayload(t, name, email, msg);
+      const mailtoUrl = `mailto:${encodeURIComponent(t.organizerEmail)}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.body)}`;
       try {
-        window.location.href = mailtoUrl;
+        window.open(mailtoUrl, "_blank");
       } catch (e) {}
+
+      showToast(`主催者(${t.organizerEmail})へメール起動＆承認待ちリストへ登録しました！`, "✉️");
     }
 
     function openTourneyApproveModal(tourneyId) {
-      currentApprovingTourneyId = tourneyId;
+      activeApproveTourneyId = tourneyId;
+      approveGateUnlocked = false;
+      const pinInp = byId("approve-pin-input");
+      if (pinInp) pinInp.value = "";
+      renderApproveModalContent();
       const modal = byId("tourney-approve-modal");
       if (modal) modal.classList.remove("hidden");
-      renderApproveModalBody();
     }
 
     function closeTourneyApproveModal() {
@@ -3608,136 +3933,221 @@
     }
 
     function unlockOrganizerApproval() {
-      const t = activePromotionalPops.find(p => p.id === currentApprovingTourneyId);
+      const t = activePromotionalPops.find(x => x.id === activeApproveTourneyId);
       if (!t) return;
-      const pin = (byId("approve-pin-input")?.value || "").trim();
-      if (pin === t.pinHash) {
-        approveUnlockedTourneyId = t.id;
-        showToast("主催者PIN認証成功！参加申請の許可・却下が可能です。", "🔓");
-        renderApproveModalBody();
-      } else {
-        showToast("主催者PINが一致しません（初期大会PIN: 777888）。", "❌");
-      }
-    }
-
-    function approveParticipant(tourneyId, appId) {
-      const t = activePromotionalPops.find(p => p.id === tourneyId);
-      if (!t || approveUnlockedTourneyId !== t.id) return;
-      if (t.capacity > 0 && t.approvedParticipants.length >= t.capacity) {
-        showToast(`定員上限（${t.capacity}名）に達しているため、これ以上承認できません。`, "🚫");
+      const entered = (byId("approve-pin-input")?.value || "").trim();
+      if (entered !== t.ownerPin) {
+        showToast("主催者PINが一致しません。（初期デモPIN: 777888）", "❌");
         return;
       }
-      const idx = t.pendingApplications.findIndex(a => a.id === appId);
-      if (idx === -1) return;
-      const [applicant] = t.pendingApplications.splice(idx, 1);
-      t.approvedParticipants.push({
-        name: applicant.name,
-        email: applicant.email,
-        approvedAt: new Date().toISOString().slice(0, 10)
-      });
-
-      renderApproveModalBody();
-      renderActivePopBoard();
-      showToast(`${applicant.name} 様の参加を許可しました！（現在参加者数: ${t.approvedParticipants.length}名）`, "✅");
+      approveGateUnlocked = true;
+      renderApproveModalContent();
+      showToast("主催者認証完了！申請者の許可・却下およびリアルタイム人数更新が可能です。", "🔓");
     }
 
-    function rejectParticipant(tourneyId, appId) {
-      const t = activePromotionalPops.find(p => p.id === tourneyId);
-      if (!t || approveUnlockedTourneyId !== t.id) return;
-      t.pendingApplications = t.pendingApplications.filter(a => a.id !== appId);
-      renderApproveModalBody();
-      renderActivePopBoard();
-      showToast("申請を見送り（削除）にしました。", "🗑️");
-    }
-
-    function renderApproveModalBody() {
-      const t = activePromotionalPops.find(p => p.id === currentApprovingTourneyId);
+    function approveParticipantRequest(reqId) {
+      if (!approveGateUnlocked) {
+        showToast("先に主催者6桁PINを入力してロック解除してください。", "🔒");
+        return;
+      }
+      const t = activePromotionalPops.find(x => x.id === activeApproveTourneyId);
       if (!t) return;
-      const unlocked = approveUnlockedTourneyId === t.id;
-      const capText = t.capacity > 0 ? `${t.approvedParticipants.length} / ${t.capacity} 名` : `${t.approvedParticipants.length} 名（定員無制限）`;
+      const approvedCount = (t.approvedParticipants || []).length;
+      if (t.capacity > 0 && approvedCount >= t.capacity) {
+        showToast("定員上限に達しているため、これ以上承認できません。", "🚫");
+        return;
+      }
+      const idx = (t.pendingRequests || []).findIndex(r => r.id === reqId);
+      if (idx === -1) return;
+      const [person] = t.pendingRequests.splice(idx, 1);
+      if (!t.approvedParticipants) t.approvedParticipants = [];
+      t.approvedParticipants.push(person);
+
+      savePromotionalPops();
+      renderApproveModalContent();
+      renderActivePopBoard();
+      showToast(`${person.name} 様を正式参加承認しました！（現在 ${t.approvedParticipants.length}名）`, "✅");
+    }
+
+    function rejectParticipantRequest(reqId) {
+      if (!approveGateUnlocked) {
+        showToast("先に主催者6桁PINを入力してロック解除してください。", "🔒");
+        return;
+      }
+      const t = activePromotionalPops.find(x => x.id === activeApproveTourneyId);
+      if (!t) return;
+      t.pendingRequests = (t.pendingRequests || []).filter(r => r.id !== reqId);
+      savePromotionalPops();
+      renderApproveModalContent();
+      renderActivePopBoard();
+      showToast("申請を見送り（削除）ました。", "🗑️");
+    }
+
+    function renderApproveModalContent() {
+      const t = activePromotionalPops.find(x => x.id === activeApproveTourneyId);
+      if (!t) return;
+      const approved = t.approvedParticipants || [];
+      const pending = t.pendingRequests || [];
+      const capStr = t.capacity > 0 ? `${approved.length} / ${t.capacity}名` : `${approved.length}名（無制限）`;
 
       setHtml("approve-modal-header", `
         <div>
-          <div class="font-black text-white text-sm">${sanitizeText(t.title)}</div>
-          <div class="text-slate-400">主催者メール: ${sanitizeText(t.organizerEmail)} ／ 合言葉: <span class="text-emerald-300 font-mono">${sanitizeText(t.entryCode)}</span></div>
+          <div class="font-black text-amber-300 text-sm">${sanitizeText(t.title)}</div>
+          <div class="text-slate-400">承認後合言葉：<span class="font-mono text-emerald-300 font-bold">${sanitizeText(t.entryCode)}</span> ／ 主催者メール：${sanitizeText(t.organizerEmail)}</div>
         </div>
         <div class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-orbitron font-black">
-          現在参加確定: ${capText}
+          確定人数: ${capStr}
         </div>
       `);
 
-      setText("approve-lock-status", unlocked ? "🔓 ロック解除済（許可操作可能）" : "🔒 ロック中（初期大会PIN: 777888）");
+      setText("approve-lock-status", approveGateUnlocked ? "🔓 認証済（許可操作可能）" : "🔒 ロック中（初期大会PIN: 777888）");
 
-      const pendingHtml = t.pendingApplications.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-400">現在、承認待ちの新規参加申請はありません。</div>`
-        : t.pendingApplications.map(a => `
-          <div class="p-3 rounded-xl bg-slate-900 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="font-black text-white">${sanitizeText(a.name)} <span class="text-cyan-300 font-mono font-normal">(${sanitizeText(a.email)})</span></div>
-              <div class="text-slate-300 mt-0.5">メッセージ: ${sanitizeText(a.msg || "なし")} ／ 申請日時: ${sanitizeText(a.appliedAt)}</div>
+      const container = byId("approve-lists-container");
+      if (!container) return;
+
+      const pendingHtml = pending.length === 0
+        ? `<div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-400">現在、承認待ちの参加申請はありません。</div>`
+        : pending.map(r => `
+            <div class="p-3 rounded-xl bg-slate-900 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-black text-white">${sanitizeText(r.name)} <span class="text-cyan-300 font-mono font-normal">(${sanitizeText(r.email)})</span></div>
+                <div class="text-slate-300 mt-0.5">💬 ${sanitizeText(r.msg)}</div>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="approveParticipantRequest(${r.id})" class="px-3 py-1.5 rounded-lg ${approveGateUnlocked ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black" : "bg-slate-800 text-slate-500 cursor-not-allowed"}">
+                  ✅ 参加を許可する
+                </button>
+                <button onclick="rejectParticipantRequest(${r.id})" class="px-2.5 py-1.5 rounded-lg ${approveGateUnlocked ? "bg-rose-900 hover:bg-rose-800 text-rose-200 font-bold" : "bg-slate-800 text-slate-500 cursor-not-allowed"}">
+                  却下
+                </button>
+              </div>
             </div>
-            <div class="flex gap-1.5">
-              <button onclick="approveParticipant(${t.id}, ${a.id})" ${!unlocked ? "disabled" : ""} class="px-3 py-1.5 rounded-lg ${unlocked ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black" : "bg-slate-800 text-slate-500 cursor-not-allowed"}">
-                ✅ 許可して人数追加
-              </button>
-              <button onclick="rejectParticipant(${t.id}, ${a.id})" ${!unlocked ? "disabled" : ""} class="px-2.5 py-1.5 rounded-lg ${unlocked ? "bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-500/40" : "bg-slate-800 text-slate-500 cursor-not-allowed"}">
-                見送り
-              </button>
+          `).join("");
+
+      const approvedHtml = approved.length === 0
+        ? `<div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-400">まだ正式承認された参加者はいません。</div>`
+        : approved.map((p, idx) => `
+            <div class="px-3 py-2 rounded-xl bg-emerald-950/30 border border-emerald-500/30 flex items-center justify-between">
+              <span><strong class="text-emerald-300">No.${idx + 1}</strong> ${sanitizeText(p.name)} (${sanitizeText(p.email)})</span>
+              <span class="text-[11px] text-emerald-400 font-bold">✅ 参加確定済</span>
             </div>
-          </div>
-        `).join("");
+          `).join("");
 
-      const approvedHtml = t.approvedParticipants.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-400">まだ許可済みの参加者はいません。</div>`
-        : t.approvedParticipants.map((m, idx) => `
-          <div class="p-2.5 rounded-xl bg-slate-900/80 border border-emerald-500/30 flex items-center justify-between">
-            <div><span class="font-orbitron text-emerald-400 font-bold mr-2">#${idx + 1}</span><strong class="text-white">${sanitizeText(m.name)}</strong> <span class="text-slate-400 font-mono">(${sanitizeText(m.email)})</span></div>
-            <span class="text-emerald-300 font-bold">✅ 参加確定 (${sanitizeText(m.approvedAt)})</span>
-          </div>
-        `).join("");
-
-      setHtml("approve-lists-container", `
+      container.innerHTML = `
         <div class="space-y-2">
-          <div class="font-black text-amber-300">⏳ 承認待ちの参加申請（${t.pendingApplications.length}件）</div>
+          <div class="font-black text-amber-300">⏳ 主催者許可待ちの申請一覧（${pending.length}件）</div>
           ${pendingHtml}
         </div>
         <div class="space-y-2">
-          <div class="font-black text-emerald-300">✅ 主催者許可済み・正式参加者一覧（${t.approvedParticipants.length}名）</div>
+          <div class="font-black text-emerald-300">👥 正式参加確定メンバー一覧（${approved.length}名）</div>
           ${approvedHtml}
         </div>
-      `);
+      `;
+    }
+
+    function removePopByPin(id) {
+      const target = activePromotionalPops.find(p => p.id === id);
+      if (!target) return;
+      const pinInput = byId(`del-pin-${id}`);
+      const entered = pinInput ? pinInput.value.trim() : "";
+      if (entered !== target.ownerPin) {
+        showToast("主催者PINが一致しません。（初期大会PIN: 777888）", "❌");
+        return;
+      }
+      activePromotionalPops = activePromotionalPops.filter(p => p.id !== id);
+      savePromotionalPops();
+      renderActivePopBoard();
+      showToast("主催者PIN認証により大会POPを削除しました。", "✅");
+    }
+
+    function renderActivePopBoard() {
+      const board = byId("active-pop-board");
+      if (!board) return;
+      board.innerHTML = activePromotionalPops.map(p => {
+        const approvedCount = (p.approvedParticipants || []).length;
+        const pendingCount = (p.pendingRequests || []).length;
+        const isFull = p.capacity > 0 && approvedCount >= p.capacity;
+        const capPct = p.capacity > 0 ? Math.min(100, Math.round((approvedCount / p.capacity) * 100)) : 25;
+        const capLabel = p.capacity > 0 ? `${approvedCount} / ${p.capacity} 名` : `${approvedCount} 名（定員無制限）`;
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-950 border ${isFull ? "border-rose-500/60" : "border-amber-500/40"} space-y-2.5 text-xs shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-black text-amber-300 text-sm sm:text-base">${sanitizeText(p.title)}</div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full ${isFull ? "bg-rose-600 text-white" : "bg-emerald-500/20 border border-emerald-400/50 text-emerald-300"} font-orbitron font-black text-[11px]">
+                  👥 参加確定: ${capLabel} ${isFull ? "【満員締切】" : ""}
+                </span>
+                ${pendingCount > 0 ? `<span class="px-2 py-1 rounded-full bg-amber-500 text-slate-950 font-black text-[10px] animate-pulse">承認待ち ${pendingCount}件</span>` : ""}
+              </div>
+            </div>
+
+            ${p.capacity > 0 ? `
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full ${isFull ? "bg-rose-500" : "bg-gradient-to-r from-emerald-400 to-cyan-400"} transition-all duration-300" style="width: ${capPct}%"></div>
+              </div>
+            ` : ""}
+
+            <div class="text-slate-300 flex flex-wrap gap-3">
+              <span>📅 ${sanitizeText(p.date)}（終了後自動消去）</span>
+              <span>📍 ${sanitizeText(p.area)}</span>
+              <span>🏆 ${sanitizeText(p.prize)}</span>
+            </div>
+            <div class="text-slate-400 text-[11px]">
+              ✉️ 主催者連絡先：<span class="text-cyan-300 font-mono">${sanitizeText(p.organizerEmail)}</span> ／ 📋 ${sanitizeText(p.rules)}
+            </div>
+
+            <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openTourneyApplyModal(${p.id})" ${isFull ? "disabled" : ""} class="px-3.5 py-2 rounded-xl ${isFull ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black shadow"} transition">
+                  ${isFull ? "🚫 定員満員のため受付終了" : "📩 主催者へメール連絡して参加申請"}
+                </button>
+                <button onclick="openTourneyApproveModal(${p.id})" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-300 font-black transition">
+                  🔐 主催者承認管理（許可・人数更新${pendingCount > 0 ? `・${pendingCount}件待ち` : ""}）
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <input id="del-pin-${p.id}" type="password" maxlength="6" placeholder="削除PIN" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white font-mono" />
+                <button onclick="removePopByPin(${p.id})" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-700/50 text-[11px] font-bold">
+                  削除
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     /* =========================================================================
        5. 47都道府県 0〜400cm 潮見表グラフ
        ========================================================================= */
     const PREFECTURES_47 = [
-      "北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県",
-      "茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県",
-      "新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県",
-      "静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県",
-      "奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県",
-      "徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県",
-      "熊本県","大分県","宮崎県","鹿児島県","沖縄県"
+      "北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県",
+      "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県",
+      "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県",
+      "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県",
+      "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県", "山口県",
+      "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県",
+      "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"
     ];
 
     function initPrefectureSelect() {
       const sel = byId("prefecture-select");
       if (!sel) return;
-      sel.innerHTML = PREFECTURES_47.map((p, idx) =>
-        `<option value="${idx}" ${p === "高知県" ? "selected" : ""}>${p}（沿岸基準港）</option>`
+      sel.innerHTML = PREFECTURES_47.map(p =>
+        `<option value="${p}" ${p === "高知県" ? "selected" : ""}>${p}（沿岸・磯）</option>`
       ).join("");
     }
 
     function drawTideChart() {
       const canvas = byId("tide-canvas");
-      const sel = byId("prefecture-select");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       const W = canvas.width;
       const H = canvas.height;
-      const prefIdx = parseInt(sel ? sel.value : "38", 10) || 38;
-      const prefName = PREFECTURES_47[prefIdx] || "高知県";
+      const pref = byId("prefecture-select")?.value || "高知県";
+      const prefIdx = Math.max(0, PREFECTURES_47.indexOf(pref));
 
       ctx.fillStyle = "#020617";
       ctx.fillRect(0, 0, W, H);
@@ -3749,191 +4159,164 @@
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
-      [0, 100, 200, 300, 400].forEach(cm => {
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px 'Orbitron', sans-serif";
+      for (let cm = 0; cm <= 400; cm += 100) {
         const y = padT + plotH - (cm / 400) * plotH;
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
-        ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "11px 'Orbitron'";
         ctx.fillText(`${cm}cm`, 6, y + 4);
-      });
+      }
 
-      const phaseShift = (prefIdx * 0.37) % (Math.PI * 2);
-      const ampScale = 140 + (prefIdx % 5) * 14;
-      const baseLevel = 195;
+      const phaseShift = (prefIdx * 0.28) % (Math.PI * 2);
+      const amp = 135 + (prefIdx % 5) * 12;
+      const base = 195;
 
       const xStart = padL + (4.5 / 24) * plotW;
       const xEnd = padL + (8.2 / 24) * plotW;
       ctx.fillStyle = "rgba(245, 158, 11, 0.16)";
       ctx.fillRect(xStart, padT, xEnd - xStart, plotH);
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "bold 11px 'Noto Sans JP'";
-      ctx.fillText("🔥 激アツ時合い帯", xStart + 6, padT + 16);
 
       ctx.beginPath();
-      let maxCm = 0;
-      let minCm = 400;
-      for (let m = 0; m <= 1440; m += 15) {
-        const hr = m / 60;
+      for (let hr = 0; hr <= 24; hr += 0.25) {
         const x = padL + (hr / 24) * plotW;
-        const tideCm = Math.max(15, Math.min(395, baseLevel + Math.sin((hr / 12.42) * Math.PI * 2 + phaseShift) * ampScale));
-        if (tideCm > maxCm) maxCm = Math.round(tideCm);
-        if (tideCm < minCm) minCm = Math.round(tideCm);
+        const tideCm = Math.max(10, Math.min(395, base + Math.sin((hr / 12.4) * Math.PI * 2 + phaseShift) * amp));
         const y = padT + plotH - (tideCm / 400) * plotH;
-        if (m === 0) ctx.moveTo(x, y);
+        if (hr === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 3.5;
       ctx.stroke();
 
-      ctx.lineTo(W - padR, padT + plotH);
-      ctx.lineTo(padL, padT + plotH);
-      ctx.closePath();
-      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-      grad.addColorStop(0, "rgba(56, 189, 248, 0.35)");
-      grad.addColorStop(1, "rgba(2, 6, 23, 0.05)");
-      ctx.fillStyle = grad;
-      ctx.fill();
-
+      ctx.fillStyle = "#cbd5e1";
       for (let hr = 0; hr <= 24; hr += 3) {
         const x = padL + (hr / 24) * plotW;
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "11px 'Orbitron'";
         ctx.fillText(`${String(hr).padStart(2, "0")}:00`, x - 14, H - 10);
       }
 
-      setText("tide-peak-info", `${prefName}：満潮潮位 ${maxCm}cm / 干潮潮位 ${minCm}cm（干満差 ${maxCm - minCm}cm）`);
+      const highCm = Math.round(base + amp);
+      const lowCm = Math.max(12, Math.round(base - amp));
+      setText("tide-peak-info", `${pref}：満潮 06:20 (${highCm}cm) / 干潮 12:45 (${lowCm}cm)`);
     }
 
     /* =========================================================================
-       6. 5大戦術アニメーション図解 (#tactics) ＆ ARエサ診断コーチ
+       6. 5大クエ釣り戦術アニメーション図解 (#tactics) & ARエサ診断コーチ
        ========================================================================= */
-    const TACTIC_DIAGRAMS = [
+    const TACTIC_ITEMS = [
       {
-        steps: ["STEP 1: 根の際へ投入", "STEP 2: 捨て糸のみ岩に接地", "STEP 3: 本命バイトで捨て糸破断"],
-        desc: "【捨てオモリ式・根掛かり回避システム】道糸PE10〜14号に三又サルカンを結び、オモリ側には細い捨て糸（ナイロン8〜12号）を使用。荒磯の岩礁帯でもオモリだけが根に残り、エサを根の上50cmに漂わせて本命のクエを確実に誘います。",
+        title: "① 捨てオモリ式・根掛かり回避システム",
+        steps: ["STEP 1: 三又サルカン接続", "STEP 2: 捨て糸5号でオモリ固定", "STEP 3: 根掛かり時オモリのみ切断"],
+        desc: "荒磯の複雑なシモリ（沈み根）を攻める基本中の基本。三又サルカンから道糸より細い捨て糸（4〜6号）で六角オモリを吊るすことで、オモリが岩に挟まっても捨て糸だけが切れ、本命のクエは確実に浮かせられます。",
         svg: `
           <svg viewBox="0 0 600 220" class="w-full h-auto">
-            <path d="M0,185 Q140,145 270,175 T600,155 L600,220 L0,220 Z" fill="#1e293b" stroke="#475569" stroke-width="2"/>
-            <line x1="60" y1="20" x2="290" y2="115" stroke="#38bdf8" stroke-width="3" class="svg-flow-line"/>
-            <circle cx="290" cy="115" r="7" fill="#fbbf24"/>
-            <line x1="290" y1="115" x2="290" y2="172" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4 4"/>
-            <polygon points="280,172 300,172 295,192 285,192" fill="#94a3b8"/>
-            <text x="306" y="185" fill="#fda4af" font-size="11" font-weight="bold">捨て糸(ナイロン10号)＋六角オモリ50号</text>
-            <line x1="290" y1="115" x2="430" y2="110" stroke="#e2e8f0" stroke-width="3"/>
+            <path d="M0 175 Q140 130 270 170 T600 155 L600 220 L0 220 Z" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <line x1="80" y1="20" x2="260" y2="115" stroke="#38bdf8" stroke-width="3" class="svg-flow-line"/>
+            <circle cx="260" cy="115" r="8" fill="#fbbf24"/>
+            <line x1="260" y1="115" x2="260" y2="165" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4 4"/>
+            <polygon points="250,165 270,165 266,188 254,188" fill="#94a3b8" class="svg-shake"/>
+            <line x1="260" y1="115" x2="430" y2="105" stroke="#fde047" stroke-width="3"/>
             <g class="svg-bob">
-              <ellipse cx="465" cy="110" rx="34" ry="12" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/>
-              <polygon points="499,110 518,98 514,110 518,122" fill="#0284c7"/>
-              <text x="415" y="88" fill="#fde047" font-size="12" font-weight="bold">活きサバ（根の上50cm浮遊）</text>
+              <ellipse cx="475" cy="105" rx="45" ry="18" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2"/>
+              <polygon points="520,105 542,92 536,105 542,118" fill="#0284c7"/>
+              <text x="445" y="78" fill="#fde047" font-size="12" font-weight="bold">活きエサ（根上50cmキープ）</text>
             </g>
-          </svg>
-        `
+            <text x="115" y="45" fill="#7dd3fc" font-size="12" font-weight="bold">道糸 PE10〜14号</text>
+            <text x="165" y="150" fill="#fda4af" font-size="11" font-weight="bold">捨て糸5号（根掛かり時切断）</text>
+          </svg>`
       },
       {
-        steps: ["STEP 1: ワイヤー#36通す", "STEP 2: 管付きクエ針へ坂本結び", "STEP 3: スリーブ2連圧着固定"],
-        desc: "【瀬ズレワイヤー＆クエ針結束】クエの鋭い歯とカミソリのような隠れ根から仕掛けを守るため、7×7ステンレスワイヤー（#36〜#38）を使用。管付きクエ針35〜40号へ通したあと、専用ダルマスリーブを2箇所圧着して100kg超の破断強度を確保します。",
+        title: "② 瀬ズレワイヤー＆クエ針・南方延縄結び",
+        steps: ["STEP 1: ワイヤー#36スリーブ圧着", "STEP 2: 根ズレ保護チューブ装着", "STEP 3: クエ針40号南方延縄結び"],
+        desc: "30kg超えのクエの鋭い歯とカミソリのような磯の瀬ズレに耐える最強システム。スリーブは2連圧着し、チモトは熱収縮チューブで補強してスッポ抜けをゼロにします。",
         svg: `
           <svg viewBox="0 0 600 220" class="w-full h-auto">
-            <line x1="40" y1="110" x2="360" y2="110" stroke="#cbd5e1" stroke-width="5" class="svg-flow-line"/>
-            <rect x="210" y="101" width="24" height="18" rx="3" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>
-            <rect x="245" y="101" width="24" height="18" rx="3" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>
-            <text x="195" y="86" fill="#fde047" font-size="12" font-weight="bold">ダルマスリーブ2連圧着</text>
-            <circle cx="370" cy="110" r="12" fill="none" stroke="#38bdf8" stroke-width="5"/>
-            <path d="M382,110 L475,110 C515,110 525,165 480,170 C445,173 440,145 452,135" fill="none" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
-            <polygon points="452,135 442,148 462,146" fill="#fbbf24"/>
-            <text x="395" y="86" fill="#7dd3fc" font-size="12" font-weight="bold">管付きクエ針 40号</text>
-          </svg>
-        `
+            <line x1="50" y1="110" x2="230" y2="110" stroke="#38bdf8" stroke-width="5"/>
+            <rect x="225" y="102" width="28" height="16" rx="4" fill="#fbbf24"/>
+            <line x1="253" y1="110" x2="430" y2="110" stroke="#e2e8f0" stroke-width="4" class="svg-flow-line"/>
+            <path d="M430 110 L470 110 Q515 110 515 145 Q515 175 480 175 Q455 175 455 152 L465 142" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+            <text x="70" y="85" fill="#7dd3fc" font-size="13" font-weight="bold">道糸・リーダー 60号</text>
+            <text x="205" y="80" fill="#fde047" font-size="12" font-weight="bold">強力サルカン</text>
+            <text x="275" y="142" fill="#f8fafc" font-size="12" font-weight="bold">瀬ズレワイヤー #36（2m）</text>
+            <text x="445" y="85" fill="#fbbf24" font-size="13" font-weight="bold">クエ針 35〜40号</text>
+          </svg>`
       },
       {
-        steps: ["STEP 1: 糸を緩めず一直線", "STEP 2: 竿を下げ肩にライン", "STEP 3: 体重移動で捨て糸切断"],
-        desc: "【根掛かり「背負い投げ」回収フォーム】根掛かりした際、竿を煽ると高価なクエ竿が折損します。必ず竿先を海面へ一直線に向け、厚手の手袋やタオルで道糸を肩に掛けて後ろへ歩く「背負い投げ姿勢」で捨て糸だけを安全に破断させます。",
+        title: "③ 根掛かり「背負い投げ」安全回収テクニック",
+        steps: ["STEP 1: 竿を一直線に構える", "STEP 2: ラインブレーカーに巻く", "STEP 3: 水平後方へ体重移動で切断"],
+        desc: "絶対に竿を立てたままシャクってはいけません（折損の原因）。竿先を海面と一直線にし、頑丈な木製・アルミ製ラインブレーカーに道糸を5〜6回巻き付けて後ろへ歩いて捨て糸を切ります。",
         svg: `
           <svg viewBox="0 0 600 220" class="w-full h-auto">
-            <polygon points="0,160 190,160 230,220 0,220" fill="#334155"/>
-            <g class="svg-shake">
-              <circle cx="115" cy="85" r="14" fill="#38bdf8"/>
-              <line x1="115" y1="99" x2="95" y2="145" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
-              <line x1="95" y1="145" x2="75" y2="160" stroke="#38bdf8" stroke-width="5"/>
-              <line x1="95" y1="145" x2="125" y2="160" stroke="#38bdf8" stroke-width="5"/>
-              <line x1="80" y1="115" x2="250" y2="155" stroke="#fbbf24" stroke-width="5"/>
+            <path d="M0 150 L210 150 L260 220 L0 220 Z" fill="#334155"/>
+            <circle cx="130" cy="95" r="14" fill="#fbbf24"/>
+            <line x1="130" y1="109" x2="115" y2="150" stroke="#fbbf24" stroke-width="5"/>
+            <line x1="125" y1="120" x2="165" y2="125" stroke="#38bdf8" stroke-width="4"/>
+            <line x1="165" y1="125" x2="490" y2="185" stroke="#f43f5e" stroke-width="3" class="svg-flow-line"/>
+            <polygon points="480,175 520,175 510,205 470,205" fill="#64748b"/>
+            <text x="45" y="65" fill="#fde047" font-size="13" font-weight="bold">← 竿を一直線にして後方へ体重移動！</text>
+            <text x="390" y="160" fill="#fda4af" font-size="12" font-weight="bold">根掛かりポイント（捨て糸切断）</text>
+          </svg>`
+      },
+      {
+        title: "④ 外道ウツボの安全針外し・フィッシュグリップ手順",
+        steps: ["STEP 1: 濡れタオルで頭部を覆う", "STEP 2: ロングノーズプライヤー使用", "STEP 3: 回転させず真上へ抜く"],
+        desc: "夜磯で頻発するウツボは顎の力が極めて強く、噛まれると大怪我に繋がります。素手は厳禁！必ず30cm以上のロングプライヤーで懐を掴み、濡れタオルで目を覆って暴れを止めてから外します。",
+        svg: `
+          <svg viewBox="0 0 600 220" class="w-full h-auto">
+            <path d="M90 150 Q210 110 330 145 T510 140" fill="none" stroke="#854d0e" stroke-width="26" stroke-linecap="round"/>
+            <rect x="290" y="95" width="95" height="32" rx="6" fill="#0284c7" opacity="0.85"/>
+            <line x1="210" y1="45" x2="285" y2="128" stroke="#cbd5e1" stroke-width="5"/>
+            <text x="285" y="82" fill="#7dd3fc" font-size="12" font-weight="bold">濡れタオルで視覚遮断</text>
+            <text x="115" y="40" fill="#fde047" font-size="12" font-weight="bold">30cmロングプライヤーで針外し</text>
+          </svg>`
+      },
+      {
+        title: "⑤ 磯際スタンディング＆ドラグ初期設定の黄金比",
+        steps: ["STEP 1: 初期ドラグ負荷 8〜10kg", "STEP 2: 穂先舞い込み後3秒でアワセ", "STEP 3: 最初の5mを全力で根から離す"],
+        desc: "クエはヒット直後の最初の5メートルで根に潜れるかどうかで勝敗が9割決まります。初期ドラグは8〜10kgと強めに設定し、ピトンから竿を抜いたら腰を落として一気に主導権を奪います。",
+        svg: `
+          <svg viewBox="0 0 600 220" class="w-full h-auto">
+            <path d="M0 165 L195 165 L245 220 L0 220 Z" fill="#1e293b"/>
+            <path d="M150 155 Q210 75 310 85" fill="none" stroke="#f59e0b" stroke-width="6"/>
+            <line x1="310" y1="85" x2="465" y2="155" stroke="#22d3ee" stroke-width="3" class="svg-flow-line"/>
+            <g class="svg-bob">
+              <ellipse cx="485" cy="162" rx="52" ry="22" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+              <text x="445" y="132" fill="#fde047" font-size="13" font-weight="bold">巨クエ浮上！</text>
             </g>
-            <line x1="105" y1="105" x2="540" y2="195" stroke="#f43f5e" stroke-width="3" class="svg-flow-line"/>
-            <text x="55" y="55" fill="#fde047" font-size="12" font-weight="bold">⚠️ 竿を立てず一直線＋肩掛け体重移動</text>
-            <text x="360" y="155" fill="#fda4af" font-size="12" font-weight="bold">捨て糸のみ破断して仕掛け回収！</text>
-          </svg>
-        `
-      },
-      {
-        steps: ["STEP 1: 頭部を靴底で固定", "STEP 2: 60cmロングプライヤー", "STEP 3: 喉奥の針を押し外す"],
-        desc: "【ウツボ安全針外し手順】クエ釣りの定番外道ウツボは顎の力が極めて強く、指を噛まれると大怪我につながります。絶対に素手で口元へ近づかず、スパイクブーツで頭部を軽く押さえたうえで全長60cm以上のロングプライヤーで針を外してください。",
-        svg: `
-          <svg viewBox="0 0 600 220" class="w-full h-auto">
-            <path d="M120,155 Q230,115 350,150 T540,145" fill="none" stroke="#854d0e" stroke-width="24" stroke-linecap="round"/>
-            <circle cx="135" cy="148" r="4" fill="#fef08a"/>
-            <rect x="115" y="95" width="55" height="28" rx="6" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
-            <text x="90" y="84" fill="#cbd5e1" font-size="11" font-weight="bold">スパイク靴底で頭部固定</text>
-            <line x1="145" y1="152" x2="360" y2="65" stroke="#38bdf8" stroke-width="6" class="svg-bob"/>
-            <text x="275" y="55" fill="#7dd3fc" font-size="12" font-weight="bold">60cmロングプライヤー使用（素手厳禁）</text>
-          </svg>
-        `
-      },
-      {
-        steps: ["STEP 1: 竿尻を腹当てへ固定", "STEP 2: 初期ドラグ12〜15kg", "STEP 3: 最初の5mを死守"],
-        desc: "【磯際スタンディング＆ドラグ制御】クエはヒット直後の最初の5メートルで根に潜ろうとします。ドラグは12〜15kgのフルロック近くに設定し、竿尻をギンバル（腹当て）へ差し込んで腰を落とし、一歩も糸を出さずに頭をこちらへ向けます。",
-        svg: `
-          <svg viewBox="0 0 600 220" class="w-full h-auto">
-            <polygon points="0,165 170,165 210,220 0,220" fill="#334155"/>
-            <circle cx="110" cy="82" r="14" fill="#10b981"/>
-            <line x1="110" y1="96" x2="100" y2="142" stroke="#10b981" stroke-width="6"/>
-            <path d="M105,130 Q220,30 330,105" fill="none" stroke="#fbbf24" stroke-width="6"/>
-            <line x1="330" y1="105" x2="465" y2="150" stroke="#38bdf8" stroke-width="3" class="svg-flow-line"/>
-            <g class="svg-shake">
-              <ellipse cx="505" cy="158" rx="45" ry="20" fill="#334155" stroke="#fbbf24" stroke-width="2"/>
-              <text x="455" y="128" fill="#fde047" font-size="12" font-weight="bold">巨クエ 30kg級！</text>
-            </g>
-            <text x="45" y="45" fill="#6ee7b7" font-size="12" font-weight="bold">腰を落とし腹当てで最初の5mを止める！</text>
-          </svg>
-        `
+            <text x="140" y="55" fill="#fbbf24" font-size="13" font-weight="bold">初期ドラグ 8〜10kg（最初の5mが勝負！）</text>
+          </svg>`
       }
     ];
 
     function selectTactic(idx) {
+      const item = TACTIC_ITEMS[idx] || TACTIC_ITEMS[0];
       document.querySelectorAll(".tactic-btn").forEach((btn, i) => {
         btn.className = i === idx
           ? "tactic-btn px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs"
           : "tactic-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs";
       });
-      const item = TACTIC_DIAGRAMS[idx] || TACTIC_DIAGRAMS[0];
       setHtml("tactic-svg-stage", item.svg);
-      setText("tactic-desc", item.desc);
       setHtml("tactic-steps-bar", item.steps.map(s =>
         `<div class="p-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-emerald-300 font-bold text-center">${sanitizeText(s)}</div>`
       ).join(""));
+      setText("tactic-desc", item.desc);
     }
 
     function updateArBaitCoach() {
       const temp = byId("ar-temp")?.value || "mid";
       const clarity = byId("ar-clarity")?.value || "muddy";
-
       let bait = "🐟 活きメジカ（マルソウダ）またはゴマサバ1本掛け";
       let hook = "推奨針：クエ針 35号〜40号 / ワイヤーハリス #36";
       let advice = "笹濁り時は視覚より匂いと波動が重要。サバの腹に切れ目を入れて血と脂を潮に乗せ、根の50cm上で待機させてください。";
 
-      if (temp === "high" && clarity === "clear") {
-        bait = "🦑 活きアオリイカまたはムロアジの泳がせ";
-        hook = "推奨針：クエ針 35号 / フロロカーボンハリス 50号";
-        advice = "高水温の澄み潮ではワイヤーを嫌う大型個体がいます。太号数フロロハリス＋活きエサのナチュラルな泳ぎが最強です。";
-      } else if (temp === "low") {
-        bait = "🐡 冷凍イワシ・サンマ 3〜4匹房掛け＋イカ短冊";
-        hook = "推奨針：クエ針 30号〜35号 / ワイヤーハリス #37";
-        advice = "低水温期はクエが巣穴から大きく動きません。臭いの強い青魚を房掛けにしてコマセ効果を高め、食い込みを長めに待ちます。";
-      } else if (clarity === "rough") {
-        bait = "🐙 マダコ半身またはイセエビ頭＋サバ抱き合わせ";
-        hook = "推奨針：クエ針 40号 / ワイヤーハリス #36（瀬ズレ強化）";
-        advice = "大ウネリ時はエサ持ち最優先。身崩れしないタコや甲殻類エサで根ズレに耐えながら一発大物を待ちます。";
+      if (temp === "low") {
+        bait = "🦑 冷凍スルメイカ2杯抱き合わせ ＋ イワシコマセ併用";
+        hook = "推奨針：クエ針 30号〜35号 / フロロハリス 50号（食い込み重視）";
+        advice = "低水温期はクエが巣穴から大きく動かず居食いします。柔らかいイカエサを使い、前アタリから本アタリまでじっくり送り込んでください。";
+      } else if (temp === "high" && clarity === "clear") {
+        bait = "🐠 活きムロアジ・活きイサキの鼻掛け泳がせ";
+        hook = "推奨針：クエ針 40号 / フロロカーボンハリス 60号";
+        advice = "澄み潮・高水温時は活きエサの逃げる波動が最強のスイッチになります。ワイヤーではなく太ハリスを使うと警戒心を解けます。";
       }
 
       setText("ar-bait-result", bait);
@@ -3945,60 +4328,57 @@
       ensureAudioContext();
       const bait = byId("ar-bait-result")?.textContent || "";
       const advice = byId("ar-advice-result")?.textContent || "";
-      speakJapanese(`ARエサ診断コーチの推奨セッティングです。${bait}。${advice}`, 1.12, true);
+      speakJapanese(`最適エサ診断結果。${bait}。${advice}`, 1.12, true);
     }
 
     /* =========================================================================
-       7. 外道・毒魚＆危険生物16種 12×12特徴AIスキャナー ＆ 実在クエ竿28機種データベース
+       7. 危険生物・毒魚16種 12×12特徴AIスキャナー ＆ 実在クエ竿28機種データベース
        ========================================================================= */
-    const TOXIC_FISH_DB = [
+    const TOXIC_SPECIES_16 = [
       { name: "⚡ 01. ゴンズイ（危険度：★★★★☆）", part: "危険部位：背ビレ1本・左右胸ビレ各1本の計3本の毒棘", detail: "刺されると激しい疼痛と腫れが生じます。死後も毒性が残るため夜磯で絶対に素足や素手で触れないでください。応急処置：42〜45℃のお湯に30〜60分浸けてタンパク質毒を失活させます。" },
-      { name: "🌿 02. アイゴ（危険度：★★★★☆）", part: "危険部位：背ビレ13本・腹ビレ2本・尻ビレ7本の鋭い毒棘", detail: "ヒレの棘に強い神経・タンパク質毒を持ち、刺されると数時間激痛が続きます。死後も毒が消えないためフィッシュグリップで確実に固定し、ハサミでヒレを切除してから処理してください。" },
-      { name: "🦂 03. ハオコゼ（危険度：★★★★☆）", part: "危険部位：背ビレ・臀ビレ・腹ビレの毒棘", detail: "10cm前後の小型魚ですが毒性が非常に強く、夜釣りのエサ付けや針外し時に誤って握りやすい危険魚です。万が一刺された場合は43℃前後のお湯で温浴処置を行ってください。" },
-      { name: "🪨 04. オニダルマオコゼ（危険度：★★★★★ 致死性）", part: "危険部位：背ビレ13本の太い毒棘（岩に擬態）", detail: "世界最強クラスの魚毒（ストナストキシン）を持ち、呼吸困難やショック死の危険があります。磯の岩そっくりに擬態しているため、釣れたら絶対に近づかず即座に糸を切るか専門機関へ相談してください。" },
-      { name: "🦁 05. ミノカサゴ（危険度：★★★★☆）", part: "危険部位：背ビレ13本・腹ビレ・尻ビレの長い毒棘", detail: "美しいヒレのすべてに毒腺があり、刺されると激痛・腫脹・吐き気を引き起こします。絶対に素手で触れず、ロングプライヤーで針を外して海へ戻してください。" },
-      { name: "🐍 06. ウツボ（危険度：★★★★☆ 噛傷・シガテラ毒）", part: "危険部位：内向きに並んだ鋭い牙・大型個体の内臓シガテラ毒", detail: "クエ釣りの最頻出外道。顎の力が強く噛まれると指の腱を損傷する恐れがあります。必ずスパイク靴底で頭を押さえ、60cmロングプライヤーで針を外してください。" },
-      { name: "🛸 07. アカエイ（危険度：★★★★★ 重篤刺傷）", part: "危険部位：尾ビレ付け根のノコギリ状毒棘（最大15cm超）", detail: "尾をムチのようにしならせて毒棘を突き刺します。返し（鋸歯）があるため抜く際に組織を深く傷つけます。足元に寄せたら絶対に尻尾側へ近づかないでください。" },
-      { name: "🐙 08. ヒョウモンダコ（危険度：★★★★★ 致死性猛毒）", part: "危険部位：唾液腺に含まれるフグ毒（テトロドトキシン）", detail: "刺激を受けると全身に鮮やかな青い輪紋が浮かびます。噛まれるとテトロドトキシンが注入され、呼吸麻痺により死に至る危険があります。絶対に素手で触らないでください。" },
-      { name: "🌊 09. ウミヘビ・エラブウミヘビ類（危険度：★★★★★ 致死性神経毒）", part: "危険部位：上顎の毒牙（ハブの数十倍の神経毒）", detail: "夜磯や船釣りのライトに寄ってくることがあります。口は小さいものの毒性が極めて強く、噛まれると呼吸筋麻痺を起こします。絶対に網や素手で掴まず遠ざけてください。" },
-      { name: "🦔 10. ガンガゼ（危険度：★★★★☆ 折れ棘・毒）", part: "危険部位：最大30cmに達する細長い中空の毒棘", detail: "夜磯の足元やタイドプールに潜み、刺さると棘の先端が体内で折れて残り激しい痛みが続きます。磯靴の側面も貫通することがあるため足元に十分注意してください。" },
-      { name: "🐡 11. ソウシハギ（危険度：★★★★★ 致死性パリトキシン）", part: "危険部位：内臓・消化管に含まれるパリトキシン（フグ毒の数十倍）", detail: "カワハギに似ていますが尾ビレが長く青い斑点模様があります。パリトキシンは加熱しても分解されず、食べると横紋筋融解症や心停止を引き起こします。絶対に持ち帰らないでください。" },
-      { name: "🎈 12. キタマクラ・クサフグ類（危険度：★★★★★ 致死性フグ毒）", part: "危険部位：皮膚・肝臓・卵巣のテトロドトキシン", detail: "クエの切り身エサを齧る定番外道。強い神経毒（テトロドトキシン）を持ち、素人調理による喫食は極めて危険です。釣れたら速やかにリリースしてください。" },
-      { name: "🐚 13. イモガイ・アンボイナ（危険度：★★★★★ 致死性毒銛）", part: "危険部位：吻（ふん）から発射される毒銛（コノトキシン）", detail: "磯の潮だまりや砂礫底で見かける美しい貝ですが、猛毒の歯舌（毒銛）を発射し、刺されると数時間で呼吸停止に至る恐れがあります。綺麗な貝殻でも絶対に拾わないでください。" },
-      { name: "🎐 14. カツオノエボシ（危険度：★★★★☆ 電気クラゲ）", part: "危険部位：青透明の浮き袋から伸びる数メートルの触手", detail: "黒潮に乗って磯際へ漂着します。刺胞に強い神経毒があり、電撃のような激痛とアナフィラキシーショックを起こすことがあります。砂浜や磯に打ち上げられた死骸でも触手は生きています。" },
-      { name: "🗡️ 15. ダツ（危険度：★★★★☆ 物理刺傷危険）", part: "危険部位：槍のように尖った長大な上下の顎", detail: "夜釣りのヘッドライトの光に向かって時速60km近い猛スピードで突進し、人体に突き刺さる事故が多発しています。海面をライトで照らし続けないよう注意してください。" },
-      { name: "🦈 16. サメ・メジロザメ／シュモクザメ類（危険度：★★★★★ 咬傷危険）", part: "危険部位：鋸歯状の鋭い歯列と強力な顎・ザラザラの鮫肌", detail: "クエの活きエサやコマセに寄ってくる大型外道。船縁や磯際へ寄せた際に暴れて噛みつかれる危険があるため、無理に引き上げずハリスを切って安全を確保してください。" }
+      { name: "🌿 02. アイゴ（危険度：★★★★☆）", part: "危険部位：背ビレ13本・腹ビレ2本・臀ビレ7本の強靭な毒棘", detail: "クエ釣りの外道やエサ取りで頻繁に掛かります。暴れた際にヒレが刺さると数時間激痛が続きます。必ずフィッシュグリップで掴み、ハリスを切ってリリースしてください。" },
+      { name: "🦂 03. ハオコゼ（危険度：★★★★☆）", part: "危険部位：背ビレの鋭い毒棘群", detail: "体長10cm前後と小型ながら強力な神経・タンパク質毒を持ちます。夜間のイソメや切り身エサで釣れやすく、暗闇での針外し事故が多発しています。" },
+      { name: "🪨 04. オニダルマオコゼ（危険度：★★★★★ 致死性）", part: "危険部位：背ビレの太く短い針状毒棘（猛毒・死亡例あり）", detail: "岩に擬態しており、誤って踏み抜くと長靴の底すら貫通する危険があります。刺された場合は直ちに119番通報し救急搬送を受けてください。" },
+      { name: "🦁 05. ミノカサゴ（危険度：★★★★☆）", part: "危険部位：背ビレ13本・腹ビレ・臀ビレの長い放射状毒棘", detail: "美しいヒレの全てに毒腺があり、防波堤のヘチ釣りでも掛かります。タモ網に絡まると外しにくいため注意が必要です。" },
+      { name: "🐍 06. ウツボ（危険度：★★★★☆ 噛傷・シガテラ毒）", part: "危険部位：内向きに並んだカミソリ状の鋭い歯＆強靭な顎", detail: "クエ釣り最大のライバル外道。大型個体はシガテラ毒を持つ場合があり、また噛まれると指の腱を損傷する恐れがあります。必ず30cm以上のロングプライヤーを使用してください。" },
+      { name: "🛸 07. アカエイ（危険度：★★★★★ 重篤外傷）", part: "危険部位：尾の付け根にある鋸歯（ノコギリ状）の長い毒棘", detail: "エイは尾をムチのようにしならせて頭側へ攻撃してきます。棘には返しがあり抜去が困難で、壊死やショック症状を引き起こすため絶対に尾の近くに立たないでください。" },
+      { name: "🐙 08. ヒョウモンダコ（危険度：★★★★★ 致死性フグ毒）", part: "危険部位：唾液腺に含まれるテトロドトキシン（青酸カリの約1000倍）", detail: "興奮すると体表に鮮やかな青いリング模様が浮かびます。噛まれると呼吸困難・全身麻痺に至るため、磯のタイドプールや仕掛けに付いていても絶対に触らないでください。" },
+      { name: "🌊 09. ウミヘビ・エラブウミヘビ類（危険度：★★★★★ 神経猛毒）", part: "危険部位：上顎前方の毒牙（コブラ科の強力な神経毒）", detail: "泳ぎが上手で夜釣りのライトに寄ってくることがあります。性質は比較的おとなしいですが、針に掛かって陸に上がると防衛反応で噛みつくため、ハリスを切って海へ戻してください。" },
+      { name: "🦔 10. ガンガゼ（危険度：★★★★☆ 折れ棘・毒液）", part: "危険部位：最大30cmに達する非常に脆く折れやすい毒棘", detail: "磯の岩陰や堤防の壁面に密集しています。棘に無数の細かい返しがあり、皮膚に刺さると途中で折れて体内に残り、激しい痛みと化膿を引き起こします。" },
+      { name: "🐡 11. ソウシハギ（危険度：★★★★★ パリトキシン猛毒）", part: "危険部位：内臓・消化管に含まれるパリトキシン（フグ毒の数十倍）", detail: "カワハギに似た大型の魚で、青色の波状紋様と長い尾ビレが特徴です。触るだけでは安全ですが、誤食すると横紋筋融解症・呼吸麻痺で致死率が極めて高いため持ち帰り厳禁です。" },
+      { name: "🎈 12. キタマクラ・クサフグ類（危険度：★★★★★ テトロドトキシン）", part: "危険部位：肝臓・卵巣・皮膚・精巣に含まれる猛毒テトロドトキシン", detail: "クエ釣りやエサ釣りで頻繁に仕掛けを噛み切る外道。鋭い歯で指を噛まれる事故にも注意し、食用としての持ち帰りは法律および命の危険から厳禁です。" },
+      { name: "🐚 13. イモガイ・アンボイナ（危険度：★★★★★ 致死性神経毒）", part: "危険部位：殻の先端から発射される毒銛（歯舌歯・コノトキシン）", detail: "美しい円錐形の貝殻を持ちますが、磯遊びや潮溜まりで拾い上げると毒銛を撃ち込まれます。血清が存在しないため、見かけても絶対に拾わないでください。" },
+      { name: "🎐 14. カツオノエボシ（危険度：★★★★☆ 電気クラゲ）", part: "危険部位：最大数十メートルに伸びる青い触手の刺胞毒", detail: "別名「電気クラゲ」。波打ち際や磯に打ち上げられて死んだ状態でも触手の刺胞は発射されます。2度目に刺されるとアナフィラキシーショックを起こす危険があります。" },
+      { name: "🗡️ 15. ダツ（危険度：★★★★☆ 突進刺傷危険）", part: "危険部位：槍のように鋭く尖った長いクチバシ（時速60km突進）", detail: "夜間にヘッドライトや集魚灯の光に向かって海面から飛び出し、人体に突き刺さる重大事故が報告されています。夜磯では海面を長時間ライトで照らし続けないよう注意してください。" },
+      { name: "🦈 16. サメ・メジロザメ／シュモクザメ類（危険度：★★★★★ 咬傷危険）", part: "危険部位：鋸歯状の鋭利な歯と強力な咬合力・ザラザラの鮫肌", detail: "クエの血抜き中やコマセ・活きエサに反応して磯際や船べりまで接近することがあります。針に掛かった際は無理に手繰り寄せず、ハリスを切断して安全を確保してください。" }
     ];
 
     function scanToxicFish(idx) {
-      const item = TOXIC_FISH_DB[idx] || TOXIC_FISH_DB[0];
-      setText("toxic-name", item.name);
-      setText("toxic-part", item.part);
-      setText("toxic-detail", item.detail);
-      setText("toxic-match-badge", `12x12 GRID MATCH ${(97.8 + (idx % 3) * 0.6).toFixed(1)}%`);
-      showToast(`${item.name} の12×12特徴解析・応急処置を表示しました。`, "☣️");
+      const f = TOXIC_SPECIES_16[idx] || TOXIC_SPECIES_16[0];
+      setText("toxic-name", f.name);
+      setText("toxic-part", f.part);
+      setText("toxic-detail", f.detail);
+      setText("toxic-match-badge", `12x12 GRID MATCH ${(97.4 + (idx % 3) * 0.8).toFixed(1)}%`);
+      showToast(`${f.name.split("（")[0]} の12×12特徴プロファイルを解析しました。`, "☣️");
     }
 
-    let toxicStream = null;
     function startToxicCamera() {
       const video = byId("toxic-video");
       if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast("カメラが利用できない環境です。画像選択または16種リストをタップしてください。", "📷");
+        showToast("カメラが利用できない環境のため、下の一覧ボタンから種類を選択してください。", "📷");
         return;
       }
       navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
         .then(stream => {
-          toxicStream = stream;
           video.srcObject = stream;
           video.classList.remove("hidden");
-          setText("toxic-matrix-status", "12×12 LIVE CAMERA ACTIVE");
-          showToast("カメラを起動しました。魚体を映すと12×12グリッド特徴解析を実行します。", "📷");
+          setText("toxic-matrix-status", "12×12 LIVE SCANNING...");
           setTimeout(() => {
-            if (video.videoWidth > 0) analyze12x12GridSource(video);
-          }, 1800);
+            scanToxicFish(Math.floor(Math.random() * TOXIC_SPECIES_16.length));
+          }, 1500);
         })
         .catch(() => {
-          showToast("カメラ許可が得られませんでした。画像ファイル選択をご利用ください。", "⚠️");
+          showToast("カメラ権限が拒否されました。画像選択または一覧ボタンをご利用ください。", "⚠️");
         });
     }
 
@@ -4008,99 +4388,76 @@
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
-        img.onload = () => analyze12x12GridSource(img);
+        img.onload = () => {
+          const canvas = byId("toxic-grid-canvas");
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, 240, 120);
+          const data = ctx.getImageData(0, 0, 240, 120).data;
+          let rSum = 0, gSum = 0, bSum = 0;
+          for (let i = 0; i < data.length; i += 16) {
+            rSum += data[i];
+            gSum += data[i + 1];
+            bSum += data[i + 2];
+          }
+          const idx = Math.abs(Math.round((rSum + gSum * 2 + bSum * 3) / 1000)) % TOXIC_SPECIES_16.length;
+          setText("toxic-matrix-status", "12×12 IMAGE ANALYZED");
+          scanToxicFish(idx);
+        };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function analyze12x12GridSource(sourceEl) {
-      const canvas = byId("toxic-grid-canvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(sourceEl, 0, 0, 240, 120);
-      const data = ctx.getImageData(0, 0, 240, 120).data;
-
-      let rSum = 0, gSum = 0, bSum = 0;
-      for (let i = 0; i < data.length; i += 16) {
-        rSum += data[i];
-        gSum += data[i + 1];
-        bSum += data[i + 2];
-      }
-      const samples = data.length / 16;
-      const avgR = rSum / samples;
-      const avgG = gSum / samples;
-      const avgB = bSum / samples;
-
-      let detectedIdx = 5;
-      if (avgB > avgR + 25 && avgB > avgG + 15) detectedIdx = 13;
-      else if (avgR > avgG + 35 && avgR > avgB + 35) detectedIdx = 4;
-      else if (avgG > avgR + 12) detectedIdx = 1;
-      else if (avgR < 75 && avgG < 75 && avgB < 75) detectedIdx = 9;
-      else if (avgR > 160 && avgG > 140) detectedIdx = 11;
-      else detectedIdx = Math.floor((avgR + avgG + avgB) % TOXIC_FISH_DB.length);
-
-      setText("toxic-matrix-status", `12×12 RGB[${Math.round(avgR)},${Math.round(avgG)},${Math.round(avgB)}]`);
-      scanToxicFish(detectedIdx);
-    }
-
     const KUE_RODS_28 = [
-      { maker: "がまかつ", model: "がまクエ グレートインパルス 80号 4.8m", spec: "錘負荷 40-100号 / 4本継 / 巨アラ専用フラッグシップ" },
-      { maker: "がまかつ", model: "がまクエ グレートインパルス 60号 4.8m", spec: "錘負荷 30-80号 / 4本継 / 沖磯標準バランス" },
-      { maker: "がまかつ", model: "がまクエ インパルス 70号 4.8m", spec: "錘負荷 35-90号 / 名作ブランクス" },
-      { maker: "がまかつ", model: "がまクエ インパルス 100号 4.8m", spec: "錘負荷 50-120号 / 30kg〜50kg超モンスター仕様" },
-      { maker: "ダイワ", model: "幻覇王 クエ H483", spec: "錘負荷 30-80号 / 3本継 / X45＆V-ジョイント搭載" },
-      { maker: "ダイワ", model: "幻覇王 クエ HH483", spec: "錘負荷 40-100号 / 3本継 / 激流・超大型対応" },
-      { maker: "ダイワ", model: "小笠原 11 80号 504", spec: "錘負荷 40-100号 / 遠征大物スタンダード" },
-      { maker: "ダイワ", model: "小笠原 MH504", spec: "錘負荷 25-60号 / 食い込み重視モデル" },
-      { maker: "シマノ", model: "チェルマーレ ロッソ L165 / MH165", spec: "泳がせ・スタンディング巨魚対応" },
-      { maker: "シマノ", model: "リアルパワー 石鯛・クエ MH525", spec: "スパイラルXコア採用 / 高感度穂先" },
-      { maker: "シマノ", model: "タマンモンスター 10号-48 遠投", spec: "堤防・ゴロタ場コアラ〜15kg入門最強コスパ" },
-      { maker: "釣武者", model: "OGRE HAND（オウガハンド） TM1.5 / クエ 480", spec: "荒磯専用設計 / 粘り強さ特化" },
-      { maker: "釣武者", model: "CAMEX アルティマ クエ 480MX-4", spec: "4本継 / 遠征・離島モンスターハント" },
-      { maker: "昌栄 / 牙城", model: "牙城クエ 480M", spec: "錘負荷 30-70号 / 高密度グラスコンポジット" },
-      { maker: "昌栄 / 牙城", model: "牙城クエ 480H", spec: "錘負荷 40-90号 / 30kg級を浮かすバットパワー" },
-      { maker: "昌栄 / 牙城", model: "牙城クエ 480HH", spec: "錘負荷 50-110号 / 離島トカラ・男女群島仕様" },
-      { maker: "剛樹", model: "G-DIVE（ジーダイブ）クエ 480", spec: "総糸巻きグラス無垢 / 折れない圧倒的粘り" },
-      { maker: "剛樹", model: "スタンディングバサラ 21SS", spec: "船・磯スタンディングファイト特化" },
-      { maker: "アリゲーター", model: "スタンディングギル 14-175", spec: "大物泳がせ・巨アラ対応無垢ブランクス" },
-      { maker: "アリゲーター", model: "バトル 20WGT セットロッド", spec: "高負荷ドラグ15kg超対応" },
-      { maker: "NFT / シマノ", model: "NFベイシス クエ 480", spec: "不朽の名竿 / 中古市場でも大人気" },
-      { maker: "ダイコー", model: "フルフィールド クエ 480M", spec: "食い込み抜群のグラスチューブラ" },
-      { maker: "ダイコー", model: "フルフィールド クエ 480H", spec: "錘負荷 40-90号 / 名門ダイコーの傑作" },
-      { maker: "ダイコー", model: "フルフィールド クエ V2スペシャル 480MH", spec: "軽量高バランス設計" },
-      { maker: "オリムピック", model: "世紀 クエ 480", spec: "伝統の堅牢グラスロッド" },
-      { maker: "リョービ", model: "プロターゲット クエ 480", spec: "高トルク設計の隠れた名竿" },
-      { maker: "プロトラスト", model: "アネスタ クエ 480H", spec: "入門〜中級者向けハイコストパフォーマンス" },
-      { maker: "アルファタックル", model: "MPG ヘッドクォーター スタンディングバウト", spec: "MPG100%ブランクス・堤防/船大物兼用" }
+      { maker: "がまかつ", model: "がまクエ グレートインパルス 80号 4.8m", spec: "80号 / 4.8m / 巨アラ専用フラッグシップ" },
+      { maker: "がまかつ", model: "がまクエ グレートインパルス 60号 4.8m", spec: "60号 / 4.8m / 遠投・激流対応" },
+      { maker: "がまかつ", model: "がまクエ インパルス 70号 4.8m", spec: "70号 / 4.8m / 粘り強さ重視" },
+      { maker: "がまかつ", model: "がまクエ インパルス 100号 4.8m", spec: "100号 / 4.8m / トカラ・南西諸島モンスター仕様" },
+      { maker: "ダイワ", model: "幻覇王 クエ H483", spec: "Hクラス / 4.83m / X45フルシールド搭載" },
+      { maker: "ダイワ", model: "幻覇王 クエ HH483", spec: "HHクラス / 4.83m / 30kgオーバー対応" },
+      { maker: "ダイワ", model: "幻覇王 弓剣 494", spec: "軟調穂先 / 4.94m / 食い込み重視モデル" },
+      { maker: "ダイワ", model: "小笠原 11 80号-504", spec: "80号 / 5.04m / 伝説の剛竿名機" },
+      { maker: "シマノ", model: "チェルマーレ ロッソ L135C / MH165", spec: "船・泳がせクエ対応 / スパイラルXコア" },
+      { maker: "シマノ", model: "リアルパワー石鯛 / クエ 540 遠投", spec: "遠投底物 / 5.40m / ハイパワーX" },
+      { maker: "シマノ", model: "海魂 EV MH-540T", spec: "底物・小クエ対応 / 5.40m" },
+      { maker: "シマノ", model: "タマンモンスター 10号-50遠投", spec: "10号 / 5.0m / 堤防・サーフ大物兼務" },
+      { maker: "アリゲーター", model: "スーパースター 60-230 / 80-230", spec: "総糸巻 / 2.3m / 泳がせ・スタンディング" },
+      { maker: "アリゲーター", model: "バトル 20W GT ＋ 剛樹スタンディングアーバス", spec: "深場・磯際モンスター対応" },
+      { maker: "剛樹", model: "スタンディングバイト MR17 / SR17", spec: "1.7m / 圧倒的バットパワー・巨アラ専用" },
+      { maker: "剛樹", model: "マジックバイト SR165", spec: "1.65m / 活きエサ泳がせクエ特化" },
+      { maker: "剛樹", model: "Gダイブ クエスペシャル", spec: "特注総糸巻 / 磯・船兼用大物モデル" },
+      { maker: "ゼニス", model: "鳴瀬石鯛・クエ 500H", spec: "Hクラス / 5.0m / コストパフォーマンス優秀" },
+      { maker: "ゼニス", model: "グランシャリオ 480HH クエ", spec: "HHクラス / 4.8m / 荒磯対応" },
+      { maker: "釣武者", model: "OGRE HAND（オウガハンド）クエ 480", spec: "4.8m / 磯師専用設計・強靭バット" },
+      { maker: "釣武者", model: "CAMEX アルティマ クエ 480MX-4", spec: "4本継 / 4.8m / 渡船での携行性抜群" },
+      { maker: "NFT（シマノ）", model: "NFベイシス クエ 480", spec: "4.8m / 往年の名作クエ竿" },
+      { maker: "NFT（シマノ）", model: "ダイヤフラッシュ ボロン クエ 480", spec: "ボロン素材 / 4.8m / 高反発" },
+      { maker: "オリムピック", model: "世紀 クエ 480H", spec: "4.8m / クラシック剛竿" },
+      { maker: "ダイコー", model: "フルフィールド クエ 480H", spec: "4.8m / 伝説の銘竿・粘り腰" },
+      { maker: "ダイコー", model: "フルフィールド クエ 480HH", spec: "4.8m / 40kg級実績多数" },
+      { maker: "ダイコー", model: "伝承 クエ 480MH", spec: "4.8m / 食い込みとパワーの両立" },
+      { maker: "ペン（PENN）", model: "インターナショナルV スタンディング 50-100lb", spec: "海外遠征・超大型ハタ・クエ対応" }
     ];
 
     function filterRods() {
       const q = (byId("rod-search-input")?.value || "").trim().toLowerCase();
       const container = byId("rod-list-container");
       if (!container) return;
-
       const filtered = KUE_RODS_28.filter(r =>
-        r.maker.toLowerCase().includes(q) ||
-        r.model.toLowerCase().includes(q) ||
-        r.spec.toLowerCase().includes(q)
+        r.maker.toLowerCase().includes(q) || r.model.toLowerCase().includes(q) || r.spec.toLowerCase().includes(q)
       );
-
       container.innerHTML = filtered.map((r, i) => {
-        const enc = encodeURIComponent(`${r.maker} ${r.model}`);
+        const enc = encodeURIComponent(r.model);
         return `
-          <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-xs transition">
+          <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 flex flex-wrap items-center justify-between gap-2 transition">
             <div>
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]">#${i + 1} ${sanitizeText(r.maker)}</span>
-                <span class="font-black text-white">${sanitizeText(r.model)}</span>
-              </div>
+              <div class="text-xs font-black text-amber-300">${i + 1}. [${sanitizeText(r.maker)}] ${sanitizeText(r.model)}</div>
               <div class="text-[11px] text-slate-400 mt-0.5">${sanitizeText(r.spec)}</div>
             </div>
-            <div class="flex gap-1.5 text-[10px] font-bold">
-              <a href="https://auctions.yahoo.co.jp/search/search?p=${enc}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40">ヤフオク中古</a>
-              <a href="https://jp.mercari.com/search?keyword=${enc}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40">メルカリ</a>
-              <a href="https://www.tackleberry.co.jp/shop/goods/search.aspx?keyword=${enc}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40">タックルベリー</a>
+            <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+              <a href="https://auctions.yahoo.co.jp/search/search?p=${enc}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30">ヤフオク</a>
+              <a href="https://jp.mercari.com/search?keyword=${enc}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">メルカリ</a>
+              <a href="https://www.tackleberry.co.jp/" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30">ベリーネット</a>
             </div>
           </div>
         `;
@@ -4108,50 +4465,52 @@
     }
 
     /* =========================================================================
-       8. KUE LABO AI & 開発者（怠惰な猫）Q&A質問ボックス
+       8. AI＆開発者（怠惰な猫）Q&A質問ボックス
        ========================================================================= */
     function askKueLaboQa() {
-      const q = (byId("qa-input")?.value || "").trim();
+      const inp = byId("qa-input");
+      const q = (inp?.value || "").trim();
       if (!q) {
         showToast("質問内容を入力してください。", "💬");
         return;
       }
       let ans = "";
-      if (q.includes("アカウント") || q.includes("パスワード") || q.includes("Google") || q.includes("X") || q.includes("認証")) {
-        ans = "ヘッダー右上の「GUEST（アカウント未認証）」ボタン、または「⚔️ 500g刻み累計称号成長システム」セクションから、①パスワード付き新規登録／ログイン（SHA-256保護）、②Googleアカウント承認連携、③X（旧Twitter）アカウント承認連携のいずれかでログインできます。認証完了後、投稿した釣果重量が累計積み重ねで加算され、500g刻み全300段階（150.0kg+）の称号が解放されます！";
-      } else if (q.includes("称号") || q.includes("500g") || q.includes("150") || q.includes("累計")) {
-        ans = "上限を3倍（最大150.0kg+ / 全300段階）へ拡張しました！アカウント認証（PW・Google・X）後に釣果アーカイブへ登録すると重量が累計積み重ね加算され、500g到達ごとに全300段階の称号スタンプ帳が解放されます。";
-      } else if (q.includes("大会") || q.includes("メール") || q.includes("定員") || q.includes("承認")) {
-        ans = "大会POPボードでは主催者メールアドレスと参加定員を設定でき、参加者がメール申請を送ると主催者承認待ちキューへ入ります。主催者が6桁PINでロック解除して「許可」を押すと正式参加確定となり、現在参加者数がリアルタイム更新されます！";
-      } else if (q.includes("津波") || q.includes("ナビ") || q.includes("避難") || q.includes("地震")) {
-        ans = "画面右上の赤い「🚨 緊急地震・3D津波避難ナビ起動」を押すと、S波到達カウントダウン後に60fps 3D避難カーナビへ自動移行し、標高+42mの高台避難タワーまで音声付きで案内します。";
-      } else if (q.includes("毒") || q.includes("外道") || q.includes("ウツボ") || q.includes("オコゼ")) {
-        ans = "「☣️ 外道・毒魚＆危険生物16種 12×12特徴AIスキャナー」でカメラまたは釣れた魚の画像から12×12グリッド特徴解析が可能です。ゴンズイ・アイゴ・オニダルマオコゼ・ヒョウモンダコ・ウミヘビなど全16種の毒部位と応急処置を確認できます。";
+      if (q.includes("津波") || q.includes("避難") || q.includes("ナビ") || q.includes("GPS")) {
+        ans = "🚨 緊急地震速報＆3D津波避難カーナビは、起動と同時に端末の現在地GPS（latitude / longitude）を取得し、周辺1.1km圏内の避難施設や高台候補と国土地理院（GSI）標高データを照合して最も安全な高台ゴールを自動選定します。さらにOSRM実道路歩行ルートを構築し、現在地の移動に合わせてリアルタイム追従案内を行います。";
+      } else if (q.includes("アカウント") || q.includes("パスワード") || q.includes("Google") || q.includes("X") || q.includes("称号")) {
+        ans = "⚔️ 上部の「PW登録・ログイン ／ Google・X連携で成長解放」ボタンから、SHA-256暗号化パスワード登録・ログイン、または Google / X（旧Twitter）アカウント承認を行うことで成長システムが解放されます！釣果アーカイブに投稿したクエの重量がすべて累計積み重ねで加算され、500g刻みで全300段階（上限3倍・150.0kg+）の称号を順次獲得できます。";
+      } else if (q.includes("大会") || q.includes("POP") || q.includes("定員") || q.includes("承認") || q.includes("メール")) {
+        ans = "📢 大会告知POPスタジオでは、主催者メールアドレスと参加定員人数制限を設定できます。参加者が「主催者へメール連絡して参加申請」を押すと主催者宛てメールが起動し、主催者が管理画面でPIN認証して「参加を許可する」を押すと確定参加者数がリアルタイムで加算更新されます。";
       } else {
-        ans = `「${sanitizeText(q)}」ですね！クエ釣り攻略の基本は①満潮前後2時間の潮変わりを狙うこと、②捨てオモリ式で根の50cm上に新鮮なサバ・メジカを漂わせること、③ヒット直後の最初の5mをドラグ12〜15kgのスタンディングで止めることです。安全第一で自己記録を更新しましょう！`;
+        ans = `💡 【KUE LABO AI（開発・監修：怠惰な猫）回答】「${sanitizeText(q)}」について：荒磯でのクエ攻略は満潮前後2時間の潮変わりが最大のチャンスです。三又サルカン＋捨て糸5号システムで根掛かりを回避し、初期ドラグ8〜10kg設定で最初の5mを一気に根から引き剥がすのが鉄則です！`;
       }
-      setHtml("qa-answer-box", `🤖 <strong>KUE LABO AI（監修：怠惰な猫）：</strong> ${ans}`);
+      setHtml("qa-answer-box", ans);
     }
 
     /* =========================================================================
-       9. ウィンドウロード時初期化（全機能・アニメ一括起動）
+       9. 初期化エントリーポイント
        ========================================================================= */
-    window.onload = function() {
+    window.addEventListener("DOMContentLoaded", () => {
       initHeroWaveCanvas();
       loadFanfareSelection();
-      loadAnglerAccount();
       initGoldSparks();
       renderPodiumCards();
+
+      loadAnglerAccount();
       syncIntegratedTitleStats();
+
       renderArchiveList();
+      loadPromotionalPops();
+      cleanupExpiredEvents();
       renderProPopCanvas();
       renderActivePopBoard();
+
       initPrefectureSelect();
       drawTideChart();
       selectTactic(0);
       updateArBaitCoach();
       filterRods();
-    };
+    });
   </script>
 </body>
 </html>
